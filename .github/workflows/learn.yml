@@ -1,0 +1,23 @@
+name: The forest learns
+on:
+  schedule: [{cron: '17 * * * *'}]
+  workflow_dispatch:
+  push: {branches: [main]}
+permissions: {contents: write}
+concurrency: {group: learn, cancel-in-progress: false}
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Fetch what the forest already knows
+        run: |
+          if git ls-remote --exit-code --heads origin data >/dev/null; then git clone --depth 1 --branch data "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data; else mkdir data && git -C data init -q -b data && git -C data remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"; fi
+      - run: node scripts/run.js
+      - name: Save
+        run: |
+          cd data && git config user.name spore-forest && git config user.email spore-forest@users.noreply.github.com
+          git add -A && git checkout -q --orphan next && git commit -qm "Forest update" && git push -qf origin next:data
