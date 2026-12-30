@@ -1,0 +1,41 @@
+name: The robot posts
+on:
+  schedule: [{cron: '23 14 * * *'}]
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: robot, cancel-in-progress: false}
+env:
+  BUFFER_KEY: ${{ secrets.BUFFER_KEY }}
+  ROBOT_MODE: ${{ vars.ROBOT_MODE }}
+  ROBOT_DIR: robot-data
+  FOREST_DIR: data
+  MEDIA_URL: https://raw.githubusercontent.com/${{ github.repository }}/robot/media
+  REPO: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Get the tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q playwright tzdata && playwright install --with-deps chromium
+      - name: Fetch the forest and what the robot remembers
+        run: |
+          git clone -q --depth 1 --branch data "$REPO" data
+          rc=0; git ls-remote --exit-code --heads "$REPO" robot >/dev/null || rc=$?
+          if [ $rc -ne 0 ] && [ $rc -ne 2 ]; then echo "Could not reach GitHub, stopping so nothing gets overwritten"; exit 1; fi
+          if [ $rc -eq 0 ]; then git clone -q --depth 1 --branch robot "$REPO" robot-data; else mkdir robot-data && git -C robot-data init -q -b robot && git -C robot-data remote add origin "$REPO"; fi
+          git -C robot-data config user.name spore-robot && git -C robot-data config user.email spore-robot@users.noreply.github.com
+      - name: Learn from old posts and make today's video
+        run: python robot/robot.py make
+      - name: Save it
+        run: cd robot-data && git add -A && git checkout -q --orphan next && git commit -qm "Robot update" --allow-empty && git push -qf origin next:robot
+      - name: Hand it to Buffer
+        run: python robot/robot.py send
+      - name: Remember what was posted
+        if: always()
+        run: cd robot-data && git add -A && (git diff --cached --quiet || (git commit -qm "Robot memory" && git push -qf origin next:robot))

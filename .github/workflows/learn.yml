@@ -15,7 +15,9 @@ jobs:
         with: {node-version: 22}
       - name: Fetch what the forest already knows
         run: |
-          if git ls-remote --exit-code --heads origin data >/dev/null; then git clone --depth 1 --branch data "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data; else mkdir data && git -C data init -q -b data && git -C data remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"; fi
+          rc=0; git ls-remote --exit-code --heads "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data >/dev/null || rc=$?
+          if [ $rc -ne 0 ] && [ $rc -ne 2 ]; then echo "Could not reach GitHub, stopping so nothing gets overwritten"; exit 1; fi
+          if [ $rc -eq 0 ]; then git clone --depth 1 --branch data "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data; else mkdir data && git -C data init -q -b data && git -C data remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"; fi
       - run: node scripts/run.js
       - name: Save
         run: |
