@@ -1,0 +1,30 @@
+import json,base64,random,subprocess,sys,os,http.server,threading,functools
+from playwright.sync_api import sync_playwright
+from sound import make as sound
+H=os.path.dirname(os.path.abspath(__file__));FPS=30;DUR=12.2
+def votes(v):
+    b=base64.b64decode(v);return [b[i>>3]>>(i&7)&1 for i in range(2500)]
+def usd(v):return f"${v/1e6:.1f}M" if v>=1e6 else f"${round(v/1e3):,}K"
+HOOKS={
+ 'showed':lambda s,w:['We showed 2,500 Spores',f'a coin called ${s}',f'It said it was worth {w}'],
+ 'spot':lambda s,w:['Would you have','spotted this one?',f'${s} said it was worth {w}'],
+ 'worth':lambda s,w:['This coin said','it was worth '+w,f'2,500 Spores took a look at ${s}'],
+}
+def scene(o):
+    if o['kind']=='spore':
+        return dict(kind='spore',star=o['star'],hit=o['hit'],bad=o['bad'],clear=o['clear'],ok=o['ok'],v=[0]*2500,right=True,seed=1,end=[f"Spore {o['star']} is one of 2,500",'Every one is an NFT with its own brain'])
+    v=votes(o['v']);said=sum(v)>1250;crashed=bool(o['y']);right=crashed==said;to=o['to'];rnd=random.Random(o['t']);good=[i+1 for i,x in enumerate(v) if bool(x)==crashed];star=rnd.choice(good)
+    end=[f'Spore {star} got it right','Every Spore is an NFT with its own brain'] if right else [f'Spore {star} disagreed',f"{len(good):,} of them said it {'would' if crashed else 'wouldn’t'} crash"]
+    return dict(kind='coin',sym=o['sym'],v=v,right=right,missed=crashed and not said,drop=min(99,int(100*(1-to))) if to<.95 else 0,up=f'Up {round(100*(to-1)):,}%' if to>=1.05 else 'Still standing',hook=HOOKS[o.get('hook','showed')](o['sym'],usd(o['mc'])),star=star,end=end,seed=int(o['t']%2147483646)+1)
+def render(jobs,out,chrome=None):
+    os.makedirs(out,exist_ok=True);h=functools.partial(http.server.SimpleHTTPRequestHandler,directory=H);http.server.SimpleHTTPRequestHandler.log_message=lambda *a:None;srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),h);threading.Thread(target=srv.serve_forever,daemon=True).start()
+    with sync_playwright() as p:
+        b=p.chromium.launch(channel=chrome) if chrome else p.chromium.launch()
+        for name,o in jobs:
+            s=scene(o);g=b.new_page(viewport={'width':1080,'height':1920});g.goto(f'http://127.0.0.1:{srv.server_port}/scene.html');g.evaluate('s=>setup(s)',s);sound(f'{out}/{name}.wav',sum(s['v']),s['right'],DUR)
+            f=subprocess.Popen(['ffmpeg','-v','error','-y','-f','image2pipe','-framerate',str(FPS),'-c:v','mjpeg','-i','-','-i',f'{out}/{name}.wav','-c:v','libx264','-preset','medium','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-shortest','-movflags','+faststart',f'{out}/{name}.mp4'],stdin=subprocess.PIPE)
+            for i in range(int(FPS*DUR)):
+                d=g.evaluate("t=>{draw(t);return c.toDataURL('image/jpeg',.95)}",i/FPS);f.stdin.write(base64.b64decode(d.split(',')[1]))
+            f.stdin.close();assert f.wait()==0;d=g.evaluate("()=>{still();return c.toDataURL('image/png')}");open(f'{out}/{name}.png','wb').write(base64.b64decode(d.split(',')[1]));os.remove(f'{out}/{name}.wav');g.close()
+        b.close()
+    srv.shutdown()

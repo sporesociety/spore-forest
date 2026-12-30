@@ -1,0 +1,34 @@
+name: The coin pages
+on:
+  schedule: [{cron: '52 */4 * * *'}]
+  workflow_dispatch:
+permissions: {contents: write, pages: write, id-token: write}
+concurrency: {group: coin-pages, cancel-in-progress: false}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: {name: github-pages, url: '${{ steps.go.outputs.page_url }}'}
+    env:
+      REPO: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+      BASE_URL: ${{ vars.PAGES_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Fetch the forest and the coins already written up
+        run: |
+          git clone -q --depth 1 --branch data "$REPO" data
+          rc=0; git ls-remote --exit-code --heads "$REPO" coins >/dev/null || rc=$?
+          if [ $rc -ne 0 ] && [ $rc -ne 2 ]; then echo "Could not reach GitHub, stopping so nothing gets overwritten"; exit 1; fi
+          if [ $rc -eq 0 ]; then git clone -q --depth 1 --branch coins "$REPO" pages-data; else mkdir pages-data && git -C pages-data init -q -b coins && git -C pages-data remote add origin "$REPO"; fi
+          git -C pages-data config user.name spore-pages && git -C pages-data config user.email spore-pages@users.noreply.github.com
+      - name: Write the pages
+        run: node pages/build.mjs
+      - name: Remember them
+        run: cd pages-data && git add -A && git checkout -q --orphan next && git commit -qm "Coin pages" --allow-empty && git push -qf origin next:coins
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+      - id: go
+        uses: actions/deploy-pages@v4

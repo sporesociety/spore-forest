@@ -67,6 +67,8 @@ const L=stats.live,recent=L.slice(-500);stats.score=L.length>=20?R.score(L.map(l
 {const l=L.filter(q=>q[6]>=13),w=known.filter(r=>r.w!=null);stats.older=l.length>=20?R.score(l.map(q=>q[1]),l.map(q=>q[2])):null;stats.week={n:w.length,down80:w.filter(r=>r.w<=.2).length,down50:w.filter(r=>r.w<=.5).length};stats.deep=full(known).length;stats.died={pulled:known.filter(r=>r.how===1).length,dumped:known.filter(r=>r.how===2).length};{const n=[0,0,0];for(const r of known){const b=r.b??cases[r.a]?.[1];if(b===0&&!r.c&&r.x[R.idx.age]<Math.log10(1441)){n[0]++;n[1]+=r.y;n[2]+=r.how===1?1:0}}stats.nosite=n}}
 stats.waiting=open.length;stats.learned=known.length;stats.updated=now;
 // the first time, start from the coins already scored
+// settled coins with every Spore's vote, for the robot that makes the daily video
+{const st=read('stories.json',[]);for(const o of settled)if(o.v)st.push({a:o.a,t:o.t,sym:o.sym,chain:o.chain,mc:Math.round(o.mc),share:+(+o.share).toFixed(3),v:o.v,y:o.y?1:0,to:known.findLast(r=>r.a===o.a&&r.t===o.t)?.to??null});put('stories.json',st.slice(-300))}
 roots??=stats.live.map(l=>[l[0],l[2],l[5]||'solana',G.nameKey(l[4]),l[3],null,null,null]);{const at=new Map(roots.map((r,i)=>[r[2]+r[4]+r[0],i]));for(const o of[...settled,...open]){const r=G.row(o,o.y??null),k=r[2]+r[4]+r[0];if(at.has(k))roots[at.get(k)]=r;else{at.set(k,roots.length);roots.push(r)}}roots=roots.slice(-12000)}
 // if a chain stops being scored, say so where it can be seen
 stats.stuck={};for(const o of open)if(now-o.t>28*H)stats.stuck[o.chain]=(stats.stuck[o.chain]||0)+1;for(const c in stats.stuck)console.log(`::warning::${stats.stuck[c]} ${c} coins are more than 4 hours late`);

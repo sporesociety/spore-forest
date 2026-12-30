@@ -1,0 +1,16 @@
+/* Spore Society. Colours come from the Spores' own backgrounds, the ground they grow in and a fly agaric cap */
+@font-face{font-family:Archivo;src:url(archivo.woff2);font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:Talk;src:url(talk.woff2);font-display:swap}
+:root{--ink:#17110d;--soil:#2e2019;--root:#cdb79c;--bone:#f6ece0;--red:#c7372f;--gold:#ffd95a;--field:#8db580;--on:#17110d;--rule:#d9d2ca;--mute:#6a5f56}
+.dim{--on:#fff}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:640;font-stretch:112%;letter-spacing:-.018em;line-height:1.04;text-wrap:balance}h2{font-size:clamp(32px,4.2vw,56px)}h3{font-size:21px;letter-spacing:-.005em;line-height:1.2}
+p{margin:0;max-width:58ch;text-wrap:pretty}canvas{image-rendering:pixelated;display:block}img{display:block;max-width:100%}a{color:inherit;text-underline-offset:3px}
+.in{max-width:1320px;margin:auto;padding-inline:clamp(18px,4vw,56px)}
+button,.go{font:600 17px/1.2 Archivo,sans-serif;min-height:48px;padding:10px 20px;border:0;border-radius:0;background:var(--ink);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}button:hover,.go:hover{background:var(--red);color:#fff}
+input,select{font:500 17px/1.2 Archivo,sans-serif;min-height:48px;padding:10px 14px;border:0;border-radius:0;background:#fff;color:var(--ink);width:100%}
+:focus-visible{outline:3px solid #2369d6;outline-offset:3px}
+nav .in{display:flex;align-items:center;gap:30px;min-height:76px}nav a{text-decoration:none;font-weight:560;display:inline-flex;align-items:center;min-height:44px}nav a:hover{text-decoration:underline;text-decoration-thickness:2px}nav a:first-child{margin-right:auto;font-size:21px;font-weight:700;font-stretch:112%;letter-spacing:-.01em}
+footer{background:var(--soil);color:var(--bone);padding-block:56px}footer .in{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px 64px}footer ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 26px}footer li a{display:inline-flex;min-height:44px;align-items:center}footer small{font-size:15px;color:var(--root);grid-column:1/-1}
+@media(max-width:760px){body{font-size:17px}nav .in{gap:18px;min-height:64px}nav a:first-child{font-size:18px}nav .w{display:none}nav .in{gap:14px}nav a{font-size:15px;white-space:nowrap}nav a:first-child{font-size:16px}footer .in{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
