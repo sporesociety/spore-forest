@@ -8,6 +8,7 @@ import json,os,re,sys,time,random,datetime as dt,urllib.request,urllib.error
 from zoneinfo import ZoneInfo
 H=os.path.dirname(os.path.abspath(__file__));D=os.environ.get('ROBOT_DIR','robot-data');FOREST=os.environ.get('FOREST_DIR','data')
 KEY=os.environ.get('BUFFER_KEY','').strip();LIVE=os.environ.get('ROBOT_MODE','').strip().lower()=='on';API=os.environ.get('BUFFER_API','https://api.buffer.com');UP=os.environ.get('BUFFER_UPLOAD','https://uploads.buffer.com/uploads/url')
+MANGA=os.environ.get('MANGA_URL','https://raw.githubusercontent.com/'+os.environ.get('GITHUB_REPOSITORY','sporesociety/spore-forest')+'/main/manga');REELS=False # turn this on to put the coin videos on Instagram too
 ET=ZoneInfo('America/New_York');now=time.time()
 def load(p,d):
     try:return json.load(open(p))
@@ -122,6 +123,7 @@ def make():
         try:learn()
         except Exception as e:print('could not read the numbers today:',e)
     g=grades();today=dt.datetime.now(ET).date().isoformat();mine=[p for p in state['posts'] if p.get('day')==today]
+    if today<'2026-12-31':print('the coin videos start on Dec 31');save();return
     # two a day, one for the morning and one for the evening, never the same coin
     for slot,hours in(('am',[10,11]),('pm',[18,21])):
         if any(p.get('slot')==slot for p in mine):print('already made the',slot,'one');continue
@@ -136,16 +138,42 @@ def make():
     state['learned']={l:{str(k):round(sum(v)/len(v),2) for k,v in ((k,[x for p,x in g if p.get(l)==k]) for k in {p.get(l) for p,_ in g}) if v} for l in('kind','hook','hour','tags')}
     save()
 def send():
+    if KEY:
+        try:manga()
+        except Exception as e:print('PROBLEM with the manga:',e)
     todo=[p for p in state['posts'] if p.get('day')==dt.datetime.now(ET).date().isoformat() and p.get('slot') and not p.get('ids')]
     if not todo:print('nothing to send');return
     if not KEY:print('No Buffer key yet, so the videos were only saved here.');return
     bad=[p['name'] for p in todo if not send_one(p)]
     if bad:sys.exit('could not post '+', '.join(bad))
+# ---------- the manga. One strip a day on Instagram, in the order captions.json has them. Each account keeps its own place in the list
+def manga():
+    base=os.path.join(H,'..','manga');L=load(f'{base}/captions.json',[]);done=state.setdefault('manga',[]);now_=dt.datetime.now(ET);day=now_.date().isoformat()
+    if not L:return
+    due=now_.replace(hour=13,minute=random.randint(3,40),second=0,microsecond=0)
+    if due<now_+dt.timedelta(minutes=15):due=now_+dt.timedelta(minutes=20)
+    C=[(('x' if c['service'].lower()=='twitter' else c['service'].lower()),c['id']) for c in channels()]
+    for s in('instagram',): # add 'x' here to put the strips on X as well
+        ch=next((i for n,i in C if n==s),None)
+        if not ch:print('manga:',s,'is not connected in Buffer yet');continue
+        if any(d['day']==day and d['on']==s for d in done):print('manga: already sent one to',s,'today');continue
+        used={d['file'] for d in done if d['on']==s};left=[m for m in L if m['file'] not in used and os.path.exists(f"{base}/{m['file']}")]
+        if not left:print('manga: no strips left for',s+', add more to the manga folder');continue
+        m=left[0];tags=m['tags'] if s=='instagram' else m['tags'].split()[0]+' #webcomic'
+        v={'text':m['text']+'\n\n'+tags,'channelId':ch,'schedulingType':'automatic','mode':'customScheduled','dueAt':due.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z'),'assets':[{'image':{'url':f"{MANGA}/{m['file']}",'metadata':{'altText':m['alt']}}}]}
+        if s=='instagram':v['metadata']={'instagram':{'type':'post','shouldShareToFeed':True}}
+        if not LIVE:v['saveToDraft']=True
+        try:
+            r=gql('mutation($i:CreatePostInput!){createPost(input:$i){__typename ... on PostActionSuccess{post{id}} ... on MutationError{message}}}',{'i':v})['createPost']
+            if not r.get('post'):raise RuntimeError(r.get('message','refused'))
+        except Exception as e:print('PROBLEM with the manga on',s+':',e);continue
+        done.append({'file':m['file'],'day':day,'on':s,'id':r['post']['id']});save();print('manga:',m['file'],'scheduled' if LIVE else 'saved as a draft','on',s,'for',due.strftime('%-I:%M%p ET'),'|',len(left)-1,'left')
 def send_one(p):
     due=dt.datetime.now(ET).replace(hour=p['hour'],minute=random.randint(3,40),second=0,microsecond=0)
     if due<dt.datetime.now(ET)+dt.timedelta(minutes=15):due=dt.datetime.now(ET)+dt.timedelta(minutes=20)
     base=f"{os.environ['MEDIA_URL'].rstrip('/')}/{p['name']}";asset={};ok=0;C=channels();print('accounts:',', '.join(c['service'] for c in C) or 'none connected')
     for c in C:
+        if c['service'].lower()=='instagram' and not REELS:continue # Instagram is just for the manga
         s=c['service'].lower();cut='-x' if s in('twitter','x') and os.path.exists(f"{D}/media/{p['name']}-x.mp4") else '';key=(c['org'],cut)
         try:
             if key not in asset:
