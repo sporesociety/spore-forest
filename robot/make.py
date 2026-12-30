@@ -26,5 +26,7 @@ def render(jobs,out,chrome=None):
             for i in range(int(FPS*DUR)):
                 d=g.evaluate("t=>{draw(t);return c.toDataURL('image/jpeg',.95)}",i/FPS);f.stdin.write(base64.b64decode(d.split(',')[1]))
             f.stdin.close();assert f.wait()==0;d=g.evaluate("()=>{still();return c.toDataURL('image/png')}");open(f'{out}/{name}.png','wb').write(base64.b64decode(d.split(',')[1]));os.remove(f'{out}/{name}.wav');g.close()
+            # X shows videos in the feed, so its copy loses the empty space at the top and bottom that TikTok covers with buttons
+            subprocess.run(['ffmpeg','-v','error','-y','-i',f'{out}/{name}.mp4','-vf','crop=1080:1500:0:150','-c:v','libx264','-preset','medium','-crf','20','-pix_fmt','yuv420p','-c:a','copy','-movflags','+faststart',f'{out}/{name}-x.mp4'],check=True)
         b.close()
     srv.shutdown()

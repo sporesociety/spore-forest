@@ -129,7 +129,7 @@ def make():
     state['posts'].append({'day':today,'t':int(now),'key':o['key'],'kind':o['kind'],'sym':o.get('sym',''),'star':sc['star'],'hook':o.get('hook'),'hour':hour,'tags':tagset,'chain':o.get('chain'),'name':name,'text':text,'title':title,'ids':{}});state['posts']=state['posts'][-400:]
     keep={p['name'] for p in state['posts'][-14:]}
     for f in os.listdir(f'{D}/media'):
-        if f.rsplit('.',1)[0] not in keep:os.remove(f'{D}/media/{f}')
+        if f.rsplit('.',1)[0].removesuffix('-x') not in keep:os.remove(f'{D}/media/{f}')
     state['learned']={l:{str(k):round(sum(v)/len(v),2) for k,v in ((k,[x for p,x in g if p.get(l)==k]) for k in {p.get(l) for p,_ in g}) if v} for l in('kind','hook','hour','tags')}
     save();print('made',name,'|',text.replace('\n',' '))
 def send():
@@ -138,17 +138,17 @@ def send():
     if not KEY:print('No Buffer key yet, so the video was only saved here.');return
     due=dt.datetime.now(ET).replace(hour=p['hour'],minute=random.randint(3,40),second=0,microsecond=0)
     if due<dt.datetime.now(ET)+dt.timedelta(minutes=15):due=dt.datetime.now(ET)+dt.timedelta(minutes=20)
-    url=f"{os.environ['MEDIA_URL'].rstrip('/')}/{p['name']}.mp4";asset={};ok=0;C=channels();print('accounts:',', '.join(c['service'] for c in C) or 'none connected')
+    base=f"{os.environ['MEDIA_URL'].rstrip('/')}/{p['name']}";asset={};ok=0;C=channels();print('accounts:',', '.join(c['service'] for c in C) or 'none connected')
     for c in C:
-        s=c['service'].lower()
+        s=c['service'].lower();cut='-x' if s in('twitter','x') and os.path.exists(f"{D}/media/{p['name']}-x.mp4") else '';key=(c['org'],cut)
         try:
-            if c['org'] not in asset:
-                a=call(UP,{'url':url,'metadata':{'filename':p['name']+'.mp4','organizationId':c['org']}},{'Prefer':'wait=60'});i,w=a['id'],5
+            if key not in asset:
+                a=call(UP,{'url':base+cut+'.mp4','metadata':{'filename':p['name']+cut+'.mp4','organizationId':c['org']}},{'Prefer':'wait=60'});i,w=a['id'],5
                 while a.get('status')=='processing' and w<=80:
                     time.sleep(w if API.startswith('https') else 0);w*=2;e=gql('query($i:AssetsInput!){assets(input:$i){edges{node{id status}}}}',{'i':{'organizationId':c['org'],'ids':[i]}})['assets']['edges'];a=next((n['node'] for n in e if n['node']['id']==i),a)
                 if a.get('status') not in(None,'ready'):raise RuntimeError('video is '+str(a.get('status')))
-                asset[c['org']]=i
-            v={'text':caption(p,s),'channelId':c['id'],'schedulingType':'automatic','mode':'customScheduled','dueAt':due.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z'),'assets':[{'video':{'id':asset[c['org']]}}]}
+                asset[key]=i
+            v={'text':caption(p,s),'channelId':c['id'],'schedulingType':'automatic','mode':'customScheduled','dueAt':due.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z'),'assets':[{'video':{'id':asset[key]}}]}
             if s=='instagram':v['metadata']={'instagram':{'type':'reel','shouldShareToFeed':True}}
             if s=='youtube':v['metadata']={'youtube':{'title':p['title'][:100],'categoryId':'24','privacy':'public','madeForKids':False}}
             if not LIVE:v['saveToDraft']=True
