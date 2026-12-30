@@ -4,10 +4,11 @@ makes a video of it and hands it to Buffer, which posts it to every account that
   python robot.py make   learn, pick, draw
   python robot.py send   hand it to Buffer
 """
-import json,os,re,sys,time,random,datetime as dt,urllib.request,urllib.error
+import json,os,re,sys,time,random,subprocess,datetime as dt,urllib.request,urllib.error
 from zoneinfo import ZoneInfo
 H=os.path.dirname(os.path.abspath(__file__));D=os.environ.get('ROBOT_DIR','robot-data');FOREST=os.environ.get('FOREST_DIR','data')
 KEY=os.environ.get('BUFFER_KEY','').strip();LIVE=os.environ.get('ROBOT_MODE','').strip().lower()=='on';API=os.environ.get('BUFFER_API','https://api.buffer.com');UP=os.environ.get('BUFFER_UPLOAD','https://uploads.buffer.com/uploads/url')
+POST='mutation($i:CreatePostInput!){createPost(input:$i){__typename ... on PostActionSuccess{post{id}} ... on MutationError{message}}}'
 MANGA=os.environ.get('MANGA_URL','https://raw.githubusercontent.com/'+os.environ.get('GITHUB_REPOSITORY','sporesociety/spore-forest')+'/main/manga');REELS=False # turn this on to put the coin videos on Instagram too
 ET=ZoneInfo('America/New_York');now=time.time()
 def load(p,d):
@@ -89,10 +90,44 @@ def pick(g,today=()):
     kind=due[0] if due else choose('kind',[k for k in coins if k not in today] or coins or can,g)
     if kind=='wrong' and last[-1:]==['wrong'] and 'called' in can:kind='called'
     return sp if kind=='spore' else random.choice(S[kind][:4])
+# ---------- today's coin. The busiest coins right now, a real vote from all 2,500 Spores, and the answer a day later
+SKIP=re.compile(r'^(w?(eth|btc|sol|bnb|tao|avax|ton)|.{0,4}btc|qbnb|usd.*|.*usd|dai|eurc?|usdt0?|cbeth|wsteth|steth|jitosol|xrp|trx.*|doge|link|uni|aave|gold|xaut?|paxg|w?(spy|qqq|tsla|nvda|aapl|googl|amzn|meta|msft|mstr|coin|hood|crcl|pltr|amd|nflx|ewy)(x|c|on|b)?)$',re.I)
+def forest(*a):
+    try:
+        r=subprocess.run(['node',f'{H}/today.mjs',*map(str,a)],capture_output=True,text=True,timeout=420);l=[x for x in r.stdout.splitlines() if x.startswith('@@')]
+        if not l:print('the forest did not answer',a[0],r.stderr[-300:]);return None
+        return json.loads(l[-1][2:])
+    except Exception as e:print('the forest did not answer',a[0],e);return None
+def live_call():
+    syms={p.get('sym','').lower() for p in state['posts'][-40:]};seen={p.get('a') for p in state['posts']};L=[]
+    for c in forest('list') or []:
+        s=c['sym'].strip();g=c['gain']
+        # real trading in both directions, enough in the pot, a clean name, and nothing that already crashed today
+        if not clean({'sym':s,'mc':1e6}) or SKIP.match(s) or re.match(r'^[A-Z]{2,5}[cx]$',s) or s.lower() in syms or c['a'] in seen or not 3e5<=c['mc']<=1e8 or c['liq']<3e4 or c['vol']<1.5e5 or c['vol']>c['liq']*300 or c['h1']<20 or c['s1']<c['h1']*.15 or g<-65:continue
+        L.append((c['vol']**.5*(1+min(3,abs(g)/150)),c))
+    L.sort(key=lambda x:-x[0]);print('busy coins:',', '.join(c['sym'] for _,c in L[:8]) or 'none');V=[]
+    for h,c in L[:4]:
+        v=forest('vote',c['chain'],c['a'])
+        if v and v['price']>0:V.append((h*(1.6 if v['yes']>1250 else 1)*(1.3-abs(v['yes']/2500-.5)),v))
+    if not V:return None
+    o=max(V,key=lambda x:x[0])[1];return {**o,'sym':o['sym'].strip(),'kind':'call','key':o['a']+str(o['t']),'when':'Voted '+dt.datetime.fromtimestamp(o['t']/1e3,ET).strftime('%b %-d at %-I:%M %p')}
+def answer():
+    for p in reversed(state['posts'][-12:]):
+        c=p.get('live')
+        if not c or p.get('answered') or not 20<=(now-c['t']/1e3)/3600<=60:continue
+        k=forest('check',p['chain'],c['a'],c['price'],c['liq'])
+        if not k:print('no answer yet for',p['sym']);continue
+        p['answered']=True;return {'kind':'answer','key':'answer'+p['key'],'sym':p['sym'],'chain':p['chain'],**c,**k,'hook':'answer'}
 # ---------- words
 def usd(v):return f'${v/1e6:.1f}M' if v>=1e6 else f'${round(v/1e3):,}K'
 def words(o,sc):
     r=random.Random(o['t']);n=sum(sc['v'])
+    if o['kind']=='call':
+        g=o['gain'];s=o['sym'];top=f"${s} is up {g:,.0f}% in a day" if g>=15 else f"${s} is down {-g:,.0f}% in a day" if g<=-15 else f"{usd(o['vol'])} of ${s} was traded in a day";mid=f"{n:,} of our 2,500 Spores say it will crash within a day" if n>1250 else f"Only {n:,} of our 2,500 Spores say it will crash within a day. That doesn't make it safe" if n else "None of our 2,500 Spores say it will crash within a day. That doesn't make it safe"
+        return f"{top}\n\n{mid}\n\n{r.choice(['Do you agree with them?','Are they right?','What do you think?'])} Answer tomorrow at 6",f"Will ${s} crash? 2,500 Spores vote"
+    if o['kind']=='answer':
+        s=o['sym'];e=f"It's down {sc['drop']}%" if sc['drop'] else 'It crashed' if sc['upbad'] else "It's "+sc['up'].lower() if sc['up'].startswith('Up') else "It's still standing"
+        return f"Yesterday {n:,} of our 2,500 Spores said ${s} would crash within a day\n\n{e}\n\n{sc['note']} Next coin tomorrow at 9",f"Did ${s} crash? The Spores' answer"
     if o['kind']=='spore':
         a=[f"Meet Spore {o['star']}\n\nIt caught {o['hit']:,} of {o['bad']:,} coins that crashed and cleared {o['clear']:,} of {o['ok']:,} that didn't crash\n\nSomebody owns this one",f"Spore {o['star']} takes its job seriously\n\n{o['hit']:,} crashes caught so far this season\n\nEvery Spore has its own brain and its own record"];t=r.choice(a);return t,f"Meet Spore {o['star']} | 2,500 NFTs that vote on coins"
     s,d,w=o['sym'],sc['drop'],usd(o['mc'])
@@ -115,7 +150,7 @@ def tags(p,service):
     if service in('bluesky','mastodon'):return a['short']
     return f"{a['long']} {c}".strip() # TikTok and Instagram, five at most
 FOOT={'twitter':'','x':'','threads':'Research only. Not advice.','bluesky':''}
-def caption(p,service):return '\n\n'.join(x for x in(p['text'],FOOT.get(service,'Free to use at sporesociety.xyz\nResearch only. Not advice.'),tags(p,service)) if x)
+def caption(p,service):return '\n\n'.join(x for x in(p['text']+' 🍄',FOOT.get(service,'Free to use at sporesociety.xyz\nResearch only. Not advice.'),tags(p,service)) if x)
 # ---------- the two steps
 def make():
     from make import render,scene,HOOKS
@@ -127,11 +162,13 @@ def make():
     # two a day, one for the morning and one for the evening, never the same coin
     for slot,hours in(('am',[9]),('pm',[18])):
         if any(p.get('slot')==slot for p in mine):print('already made the',slot,'one');continue
-        o=pick(g,[p['kind'] for p in mine])
+        o=(live_call() if slot=='am' else answer()) or pick(g,[p['kind'] for p in mine])
         if not o:print('no story worth telling for the',slot);continue
-        if o['kind']!='spore':o['hook']=choose('hook',list(HOOKS),g)
+        if o['kind'] in('called','wrong'):o['hook']=choose('hook',list(HOOKS),g)
         hour=choose('hour',hours,g);tagset=choose('tags',['traders','careful'] if o['kind']!='spore' else ['makers','traders'],g);sc=scene(o);text,title=words(o,sc);name=f"{today}-{o['kind']}-{o.get('sym') or o['star']}";render([(name,o)],f'{D}/media',os.environ.get('CHROME'))
-        p={'day':today,'slot':slot,'t':int(now),'key':o['key'],'kind':o['kind'],'sym':o.get('sym',''),'star':sc['star'],'hook':o.get('hook'),'hour':hour,'tags':tagset,'chain':o.get('chain'),'name':name,'text':text,'title':title,'ids':{}};state['posts'].append(p);mine.append(p);save();print('made',name,'|',text.replace('\n',' '))
+        p={'day':today,'slot':slot,'t':int(now),'key':o['key'],'kind':o['kind'],'sym':o.get('sym',''),'star':sc['star'],'hook':o.get('hook'),'hour':hour,'tags':tagset,'chain':o.get('chain'),'name':name,'text':text,'title':title,'a':o.get('a'),'ids':{}}
+        if o['kind']=='call':p['live']={k:o[k] for k in('a','t','v','price','liq','mc')}
+        state['posts'].append(p);mine.append(p);save();print('made',name,'|',text.replace('\n',' '))
     state['posts']=state['posts'][-600:];keep={p['name'] for p in state['posts'][-8:]}
     for f in os.listdir(f'{D}/media'):
         if f.rsplit('.',1)[0].removesuffix('-x') not in keep:os.remove(f'{D}/media/{f}')
@@ -160,11 +197,11 @@ def manga():
         used={d['file'] for d in done if d['on']==s};left=[m for m in L if m['file'] not in used and os.path.exists(f"{base}/{m['file']}")]
         if not left:print('manga: no strips left for',s+', add more to the manga folder');continue
         m=left[0];tags=m['tags'] if s=='instagram' else m['tags'].split()[0]+' #webcomic'
-        v={'text':m['text']+'\n\n'+tags,'channelId':ch,'schedulingType':'automatic','mode':'customScheduled','dueAt':due.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z'),'assets':[{'image':{'url':f"{MANGA}/{m['file']}",'metadata':{'altText':m['alt']}}}]}
+        v={'text':m['text'].replace(' 🍄','')+' 🍄\n\n'+tags,'channelId':ch,'schedulingType':'automatic','mode':'customScheduled','dueAt':due.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z'),'assets':[{'image':{'url':f"{MANGA}/{m['file']}",'metadata':{'altText':m['alt']}}}]}
         if s=='instagram':v['metadata']={'instagram':{'type':'post','shouldShareToFeed':True}}
         if not LIVE:v['saveToDraft']=True
         try:
-            r=gql('mutation($i:CreatePostInput!){createPost(input:$i){__typename ... on PostActionSuccess{post{id}} ... on MutationError{message}}}',{'i':v})['createPost']
+            r=gql(POST,{'i':v})['createPost']
             if not r.get('post'):raise RuntimeError(r.get('message','refused'))
         except Exception as e:print('PROBLEM with the manga on',s+':',e);continue
         done.append({'file':m['file'],'day':day,'on':s,'id':r['post']['id']});save();print('manga:',m['file'],'scheduled' if LIVE else 'saved as a draft','on',s,'for',due.strftime('%-I:%M%p ET'),'|',len(left)-1,'left')
@@ -186,7 +223,10 @@ def send_one(p):
             if s=='instagram':v['metadata']={'instagram':{'type':'reel','shouldShareToFeed':True}}
             if s=='youtube':v['metadata']={'youtube':{'title':p['title'][:100],'categoryId':'24','privacy':'public','madeForKids':False}}
             if not LIVE:v['saveToDraft']=True
-            r=gql('mutation($i:CreatePostInput!){createPost(input:$i){__typename ... on PostActionSuccess{post{id}} ... on MutationError{message}}}',{'i':v})['createPost']
+            # on X the link goes in a reply underneath, because X shows posts with links to fewer people
+            if s in('twitter','x') and p.get('a'):v['metadata']={'twitter':{'thread':[{'text':v['text'],'assets':v['assets']},{'text':f"Check any coin free. Paste it in and 2,500 Spores vote\n\nhttps://sporesociety.xyz/sniff.html?s=3#{p['a']}"}]}}
+            r=gql(POST,{'i':v})['createPost']
+            if not r.get('post') and 'twitter' in v.get('metadata',{}):print('X would not take the reply, sending it without:',r.get('message'));v.pop('metadata');r=gql(POST,{'i':v})['createPost']
             if not r.get('post'):raise RuntimeError(r.get('message','refused'))
             p['ids'][c['id']]=r['post']['id'];ok+=1;print(('scheduled' if LIVE else 'saved as a draft'),'on',s,'for',due.strftime('%-I:%M%p ET'))
         except Exception as e:print('PROBLEM on',s+':',e)
