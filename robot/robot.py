@@ -100,9 +100,21 @@ def words(o,sc):
     else:
         e=sc['up'].lower() if sc['up'].startswith('Up') else 'still standing';a=[f"The Spores got this one wrong\n\n{n:,} of 2,500 said ${s} would crash\n\nA day later it was {e}",f"False alarm on ${s}\n\n{n:,} Spores said crash and it was {e} the next day\n\nWe show the bad calls too"]
     return r.choice(a),(f"2,500 Spores vote on ${s}" if sc['right'] else f"The Spores got ${s} wrong")
-TAGS={'tiktok':'#crypto #memecoin #nft #pixelart','instagram':'#crypto #memecoin #nft #nftcommunity #pixelart','youtube':'#Shorts #crypto #nft','threads':'','twitter':'#memecoins #crypto','x':'#memecoins #crypto','bluesky':'#nft #pixelart','facebook':'','mastodon':'#nft #pixelart'}
+# three sets of hashtags for three kinds of people. The robot tries them all, then leans towards whichever brings the most people in
+CHAIN={'solana':'#solana','base':'#base','ethereum':'#ethereum','bsc':'#bnbchain','ink':'#ink','robinhood':'#robinhoodchain','ton':'#ton'}
+SETS={
+ 'traders':{'long':'#crypto #memecoin #cryptok #nft','short':'#memecoins','chain':True},
+ 'careful':{'long':'#crypto #memecoin #cryptosafety #learncrypto #cryptok','short':'#memecoins #cryptosafety'},
+ 'makers':{'long':'#pixelart #nft #ai #machinelearning #crypto','short':'#pixelart #NFT'}}
+def tags(p,service):
+    a=SETS.get(p.get('tags')) or SETS['traders'];c=CHAIN.get(p.get('chain'),'') if a.get('chain') else ''
+    if service in('twitter','x'):return f"{a['short']} {c}".strip()
+    if service=='youtube':return '#Shorts '+' '.join(a['long'].split()[:2])
+    if service in('threads','facebook'):return ''
+    if service in('bluesky','mastodon'):return a['short']
+    return f"{a['long']} {c}".strip() # TikTok and Instagram, five at most
 FOOT={'twitter':'','x':'','threads':'Research only. Not advice.','bluesky':''}
-def caption(t,service):return '\n\n'.join(x for x in(t,FOOT.get(service,'Free to use at sporesociety.xyz\nResearch only. Not advice.'),TAGS.get(service,'')) if x)
+def caption(p,service):return '\n\n'.join(x for x in(p['text'],FOOT.get(service,'Free to use at sporesociety.xyz\nResearch only. Not advice.'),tags(p,service)) if x)
 # ---------- the two steps
 def make():
     from make import render,scene,HOOKS
@@ -113,12 +125,12 @@ def make():
     if state['posts'] and state['posts'][-1].get('day')==today and os.environ.get('ROBOT_AGAIN')!='1':print('already made one today');save();return
     if not o:print('no story worth telling today');save();return
     if o['kind']!='spore':o['hook']=choose('hook',list(HOOKS),g)
-    hour=choose('hour',[12,18,21],g);sc=scene(o);text,title=words(o,sc);name=f"{today}-{o['kind']}-{o.get('sym') or o['star']}";render([(name,o)],f'{D}/media',os.environ.get('CHROME'))
-    state['posts'].append({'day':today,'t':int(now),'key':o['key'],'kind':o['kind'],'sym':o.get('sym',''),'star':sc['star'],'hook':o.get('hook'),'hour':hour,'name':name,'text':text,'title':title,'ids':{}});state['posts']=state['posts'][-400:]
+    hour=choose('hour',[12,18,21],g);tagset=choose('tags',['traders','careful'] if o['kind']!='spore' else ['makers','traders'],g);sc=scene(o);text,title=words(o,sc);name=f"{today}-{o['kind']}-{o.get('sym') or o['star']}";render([(name,o)],f'{D}/media',os.environ.get('CHROME'))
+    state['posts'].append({'day':today,'t':int(now),'key':o['key'],'kind':o['kind'],'sym':o.get('sym',''),'star':sc['star'],'hook':o.get('hook'),'hour':hour,'tags':tagset,'chain':o.get('chain'),'name':name,'text':text,'title':title,'ids':{}});state['posts']=state['posts'][-400:]
     keep={p['name'] for p in state['posts'][-14:]}
     for f in os.listdir(f'{D}/media'):
         if f.rsplit('.',1)[0] not in keep:os.remove(f'{D}/media/{f}')
-    state['learned']={l:{str(k):round(sum(v)/len(v),2) for k,v in ((k,[x for p,x in g if p.get(l)==k]) for k in {p.get(l) for p,_ in g}) if v} for l in('kind','hook','hour')}
+    state['learned']={l:{str(k):round(sum(v)/len(v),2) for k,v in ((k,[x for p,x in g if p.get(l)==k]) for k in {p.get(l) for p,_ in g}) if v} for l in('kind','hook','hour','tags')}
     save();print('made',name,'|',text.replace('\n',' '))
 def send():
     p=state['posts'][-1] if state['posts'] else None
@@ -136,7 +148,7 @@ def send():
                     time.sleep(w if API.startswith('https') else 0);w*=2;e=gql('query($i:AssetsInput!){assets(input:$i){edges{node{id status}}}}',{'i':{'organizationId':c['org'],'ids':[i]}})['assets']['edges'];a=next((n['node'] for n in e if n['node']['id']==i),a)
                 if a.get('status') not in(None,'ready'):raise RuntimeError('video is '+str(a.get('status')))
                 asset[c['org']]=i
-            v={'text':caption(p['text'],s),'channelId':c['id'],'schedulingType':'automatic','mode':'customScheduled','dueAt':due.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z'),'assets':[{'video':{'id':asset[c['org']]}}]}
+            v={'text':caption(p,s),'channelId':c['id'],'schedulingType':'automatic','mode':'customScheduled','dueAt':due.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z'),'assets':[{'video':{'id':asset[c['org']]}}]}
             if s=='instagram':v['metadata']={'instagram':{'type':'reel','shouldShareToFeed':True}}
             if s=='youtube':v['metadata']={'youtube':{'title':p['title'][:100],'categoryId':'24','privacy':'public','madeForKids':False}}
             if not LIVE:v['saveToDraft']=True
