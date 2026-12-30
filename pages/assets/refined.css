@@ -181,3 +181,8 @@ nav .brand img,nav a.brand img{width:132px;height:auto;image-rendering:auto}nav 
 /* the film */
 #watch{background:var(--soil);padding-top:clamp(20px,4.5vw,64px)}.film{position:relative}.film video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#17110d;object-fit:cover}.film button{position:absolute;left:clamp(14px,2vw,28px);bottom:clamp(14px,2vw,28px);background:var(--gold);color:var(--ink);gap:10px}.film button:hover{background:#fff;color:var(--ink)}.film button[hidden]{display:none}.film button span{font-weight:450}.film button:before{content:"";border:7px solid transparent;border-left:12px solid currentColor;border-right:0}
 @media(max-width:600px){.film button{left:10px;bottom:10px;min-height:40px;padding:8px 14px;font-size:15px}.film button span{display:none}}
+.fol{margin-top:22px}
+@media(max-width:850px){nav a.x{grid-row:1;grid-column:2/4;justify-self:end;align-self:center;margin-right:14px}nav a[href*="opensea.io"]{grid-column:4/5}}
+@media(max-width:850px){nav a[href="updates.html"]:not([aria-current]){display:none}nav:has(a[href="updates.html"][aria-current]) a[href="https://coins.sporesociety.xyz/"]{display:none}}
+@media(max-width:380px){.page-home table{font-size:14px}.page-home td{padding-left:0;padding-right:6px;overflow-wrap:anywhere}.page-home td:last-child{padding-right:0}}
+@media(max-width:380px){.page-home td{white-space:normal!important;font-size:13.5px!important;min-width:0!important}.page-home table{width:100%!important;min-width:0!important;table-layout:fixed}.page-home td:last-child{width:46px}}
