@@ -125,7 +125,7 @@ def make():
     g=grades();today=dt.datetime.now(ET).date().isoformat();mine=[p for p in state['posts'] if p.get('day')==today]
     if today<'2026-12-31':print('the coin videos start on Dec 31');save();return
     # two a day, one for the morning and one for the evening, never the same coin
-    for slot,hours in(('am',[10,11]),('pm',[18,21])):
+    for slot,hours in(('am',[9]),('pm',[18])):
         if any(p.get('slot')==slot for p in mine):print('already made the',slot,'one');continue
         o=pick(g,[p['kind'] for p in mine])
         if not o:print('no story worth telling for the',slot);continue
@@ -150,7 +150,7 @@ def send():
 def manga():
     base=os.path.join(H,'..','manga');L=load(f'{base}/captions.json',[]);done=state.setdefault('manga',[]);now_=dt.datetime.now(ET);day=now_.date().isoformat()
     if not L:return
-    due=now_.replace(hour=13,minute=random.randint(3,40),second=0,microsecond=0)
+    due=now_.replace(hour=9,minute=random.randint(0,12),second=0,microsecond=0)
     if due<now_+dt.timedelta(minutes=15):due=now_+dt.timedelta(minutes=20)
     C=[(('x' if c['service'].lower()=='twitter' else c['service'].lower()),c['id']) for c in channels()]
     for s in('instagram',): # add 'x' here to put the strips on X as well
@@ -169,7 +169,7 @@ def manga():
         except Exception as e:print('PROBLEM with the manga on',s+':',e);continue
         done.append({'file':m['file'],'day':day,'on':s,'id':r['post']['id']});save();print('manga:',m['file'],'scheduled' if LIVE else 'saved as a draft','on',s,'for',due.strftime('%-I:%M%p ET'),'|',len(left)-1,'left')
 def send_one(p):
-    due=dt.datetime.now(ET).replace(hour=p['hour'],minute=random.randint(3,40),second=0,microsecond=0)
+    due=dt.datetime.now(ET).replace(hour=p['hour'],minute=random.randint(0,12),second=0,microsecond=0)
     if due<dt.datetime.now(ET)+dt.timedelta(minutes=15):due=dt.datetime.now(ET)+dt.timedelta(minutes=20)
     base=f"{os.environ['MEDIA_URL'].rstrip('/')}/{p['name']}";asset={};ok=0;C=channels();print('accounts:',', '.join(c['service'] for c in C) or 'none connected')
     for c in C:
