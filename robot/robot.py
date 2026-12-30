@@ -59,7 +59,7 @@ def choose(lever,options,g):
     return best[1]
 # ---------- picking a story. Only true ones, only clean names
 NAME=re.compile(r'^[A-Za-z][A-Za-z0-9]{1,11}$')
-BAD=re.compile(r'nig|fag|jew|hitl|nazi|kkk|rape|porn|sex|cum|tit|dick|cock|puss|fuck|shit|bitch|slut|whore|retard|tard|cunt|anal|anus|epst|diddy|trump|melan|barron|biden|kamala|obama|elon|musk|putin|zelen|netan|israel|gaza|palest|hamas|allah|jesus|muham|kirk|charli|luigi|kill|murder|suicid|death|dead|terror|isis|jihad|drug|cocain|heroin|meth|kanye|vance|xi$|rip',re.I)
+BAD=re.compile(r'nig|fag|jew|hitl|nazi|kkk|rape|porn|sex|cum|tit|dick|cock|puss|fuck|shit|bitch|slut|whore|retard|tard|cunt|anal|anus|epst|diddy|trump|melan|barron|biden|kamala|obama|elon|musk|putin|zelen|netan|israel|gaza|palest|hamas|allah|jesus|muham|kirk|charli|luigi|kill|murder|suicid|death|dead|terror|isis|jihad|drug|cocain|heroin|meth|kanye|vance|xi$|rip|mrbeast|beast|swift|drake|ronaldo|messi|bieber|rogan|tate|zuck|bezos|altman|saylor|vitalik|kardash|rihan|eminem|snoop',re.I)
 def clean(o):return NAME.match(o['sym']) and not BAD.search(o['sym']) and 15e3<=o['mc']<=20e6
 def stories():
     seen={p.get('key') for p in state['posts']};syms={p.get('sym','').lower() for p in state['posts'][-60:]};out={'called':[],'wrong':[]};L={}
@@ -79,13 +79,13 @@ def a_spore():
     if bad<50 or ok<50:return None
     used={p.get('star') for p in state['posts'] if p['kind']=='spore'};r=sorted(((l['hit'][i]/bad+l['clear'][i]/ok,i+1) for i in range(2500) if i+1 not in used),reverse=True)[:60];s=random.choice(r)[1]
     return {'kind':'spore','key':f'spore{s}-{int(now)}','star':s,'hit':l['hit'][s-1],'clear':l['clear'][s-1],'bad':bad,'ok':ok,'t':int(now*1e3)}
-def pick(g):
-    S=stories();last=[p['kind'] for p in state['posts'][-6:]];sp=a_spore();can=[k for k in('called','wrong') if S[k]]+(['spore'] if sp else [])
+def pick(g,today=()):
+    S=stories();last=[p['kind'] for p in state['posts'][-9:]];sp=a_spore();can=[k for k in('called','wrong') if S[k]]+(['spore'] if sp else [])
     if not can:return None
-    # honesty first: at least one post in six is one they got wrong, and one in six is just about a Spore
+    # honesty first: about one post in five is one they got wrong, close to how often it really happens. Every ninth or so is just about a Spore, the rest are coins
     if not state['posts'] and 'called' in can:return S['called'][0] # open with a good one
-    due=[k for k in('wrong','spore') if k in can and len(last)>=5 and k not in last[-5:]]
-    kind=due[0] if due else choose('kind',can,g)
+    due=[k for k,n in(('wrong',4),('spore',8)) if k in can and len(last)>=n and k not in last[-n:]];coins=[k for k in can if k=='called'] or [k for k in can if k!='spore']
+    kind=due[0] if due else choose('kind',[k for k in coins if k not in today] or coins or can,g)
     if kind=='wrong' and last[-1:]==['wrong'] and 'called' in can:kind='called'
     return sp if kind=='spore' else random.choice(S[kind][:4])
 # ---------- words
@@ -121,21 +121,27 @@ def make():
     if KEY:
         try:learn()
         except Exception as e:print('could not read the numbers today:',e)
-    g=grades();o=pick(g);today=dt.datetime.now(ET).date().isoformat()
-    if state['posts'] and state['posts'][-1].get('day')==today and os.environ.get('ROBOT_AGAIN')!='1':print('already made one today');save();return
-    if not o:print('no story worth telling today');save();return
-    if o['kind']!='spore':o['hook']=choose('hook',list(HOOKS),g)
-    hour=choose('hour',[12,18,21],g);tagset=choose('tags',['traders','careful'] if o['kind']!='spore' else ['makers','traders'],g);sc=scene(o);text,title=words(o,sc);name=f"{today}-{o['kind']}-{o.get('sym') or o['star']}";render([(name,o)],f'{D}/media',os.environ.get('CHROME'))
-    state['posts'].append({'day':today,'t':int(now),'key':o['key'],'kind':o['kind'],'sym':o.get('sym',''),'star':sc['star'],'hook':o.get('hook'),'hour':hour,'tags':tagset,'chain':o.get('chain'),'name':name,'text':text,'title':title,'ids':{}});state['posts']=state['posts'][-400:]
-    keep={p['name'] for p in state['posts'][-14:]}
+    g=grades();today=dt.datetime.now(ET).date().isoformat();mine=[p for p in state['posts'] if p.get('day')==today]
+    # two a day, one for the morning and one for the evening, never the same coin
+    for slot,hours in(('am',[10,11]),('pm',[18,21])):
+        if any(p.get('slot')==slot for p in mine):print('already made the',slot,'one');continue
+        o=pick(g,[p['kind'] for p in mine])
+        if not o:print('no story worth telling for the',slot);continue
+        if o['kind']!='spore':o['hook']=choose('hook',list(HOOKS),g)
+        hour=choose('hour',hours,g);tagset=choose('tags',['traders','careful'] if o['kind']!='spore' else ['makers','traders'],g);sc=scene(o);text,title=words(o,sc);name=f"{today}-{o['kind']}-{o.get('sym') or o['star']}";render([(name,o)],f'{D}/media',os.environ.get('CHROME'))
+        p={'day':today,'slot':slot,'t':int(now),'key':o['key'],'kind':o['kind'],'sym':o.get('sym',''),'star':sc['star'],'hook':o.get('hook'),'hour':hour,'tags':tagset,'chain':o.get('chain'),'name':name,'text':text,'title':title,'ids':{}};state['posts'].append(p);mine.append(p);save();print('made',name,'|',text.replace('\n',' '))
+    state['posts']=state['posts'][-600:];keep={p['name'] for p in state['posts'][-8:]}
     for f in os.listdir(f'{D}/media'):
         if f.rsplit('.',1)[0].removesuffix('-x') not in keep:os.remove(f'{D}/media/{f}')
     state['learned']={l:{str(k):round(sum(v)/len(v),2) for k,v in ((k,[x for p,x in g if p.get(l)==k]) for k in {p.get(l) for p,_ in g}) if v} for l in('kind','hook','hour','tags')}
-    save();print('made',name,'|',text.replace('\n',' '))
+    save()
 def send():
-    p=state['posts'][-1] if state['posts'] else None
-    if not p or p.get('ids') or p.get('day')!=dt.datetime.now(ET).date().isoformat():print('nothing to send');return
-    if not KEY:print('No Buffer key yet, so the video was only saved here.');return
+    todo=[p for p in state['posts'] if p.get('day')==dt.datetime.now(ET).date().isoformat() and p.get('slot') and not p.get('ids')]
+    if not todo:print('nothing to send');return
+    if not KEY:print('No Buffer key yet, so the videos were only saved here.');return
+    bad=[p['name'] for p in todo if not send_one(p)]
+    if bad:sys.exit('could not post '+', '.join(bad))
+def send_one(p):
     due=dt.datetime.now(ET).replace(hour=p['hour'],minute=random.randint(3,40),second=0,microsecond=0)
     if due<dt.datetime.now(ET)+dt.timedelta(minutes=15):due=dt.datetime.now(ET)+dt.timedelta(minutes=20)
     base=f"{os.environ['MEDIA_URL'].rstrip('/')}/{p['name']}";asset={};ok=0;C=channels();print('accounts:',', '.join(c['service'] for c in C) or 'none connected')
@@ -157,5 +163,5 @@ def send():
             p['ids'][c['id']]=r['post']['id'];ok+=1;print(('scheduled' if LIVE else 'saved as a draft'),'on',s,'for',due.strftime('%-I:%M%p ET'))
         except Exception as e:print('PROBLEM on',s+':',e)
     save()
-    if C and not ok:sys.exit('nothing could be posted today')
+    return ok>0 or not C
 if __name__=='__main__':sys.path.insert(0,H);{'make':make,'send':send}[sys.argv[1]]()
