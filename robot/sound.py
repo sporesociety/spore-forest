@@ -1,9 +1,14 @@
 # little blips made from scratch, so there is no music licence to worry about
 import wave,struct,math,random
-def make(path,n_red,right,dur=12.2,R=44100):
+BEAT=[(0,0),(1.7,2.1),(4.4,5.5),(5,6.3),(5.6,7.2),(7.7,9.6),(10,12.2)] # same beats as scene.html
+def when(t):
+    for (a,b),(c,d) in zip(BEAT,BEAT[1:]):
+        if t<=d:return a+(c-a)*(t-b)/(d-b)
+    return t
+def make(path,n_red,right,dur=10,R=44100):
     b=[0.0]*int(R*dur);rnd=random.Random(3)
     def tone(t,f,l,a,k='sq',f2=None):
-        i0=int(t*R);N=int(l*R);ph=0
+        i0=int(when(t)*R);N=int(l*R);ph=0
         for i in range(N):
             if i0+i>=len(b):break
             x=i/N;f0=f+((f2 or f)-f)*x;ph+=f0/R;s=(1 if ph%1<.5 else -1)*.55 if k=='sq' else math.sin(2*math.pi*ph)

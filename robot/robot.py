@@ -100,7 +100,7 @@ def words(o,sc):
     else:
         e=sc['up'].lower() if sc['up'].startswith('Up') else 'still standing';a=[f"The Spores got this one wrong\n\n{n:,} of 2,500 said ${s} would crash\n\nA day later it was {e}",f"False alarm on ${s}\n\n{n:,} Spores said crash and it was {e} the next day\n\nWe show the bad calls too"]
     return r.choice(a),(f"2,500 Spores vote on ${s}" if sc['right'] else f"The Spores got ${s} wrong")
-TAGS={'tiktok':'#crypto #memecoin #nft #pixelart','instagram':'#crypto #memecoin #nft #nftcommunity #pixelart','youtube':'#Shorts #crypto #nft','threads':'','twitter':'','x':'','bluesky':'#nft #pixelart','facebook':'','mastodon':'#nft #pixelart'}
+TAGS={'tiktok':'#crypto #memecoin #nft #pixelart','instagram':'#crypto #memecoin #nft #nftcommunity #pixelart','youtube':'#Shorts #crypto #nft','threads':'','twitter':'#memecoins #crypto','x':'#memecoins #crypto','bluesky':'#nft #pixelart','facebook':'','mastodon':'#nft #pixelart'}
 FOOT={'twitter':'','x':'','threads':'Research only. Not advice.','bluesky':''}
 def caption(t,service):return '\n\n'.join(x for x in(t,FOOT.get(service,'Free to use at sporesociety.xyz\nResearch only. Not advice.'),TAGS.get(service,'')) if x)
 # ---------- the two steps

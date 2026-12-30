@@ -1,7 +1,7 @@
 import json,base64,random,subprocess,sys,os,http.server,threading,functools
 from playwright.sync_api import sync_playwright
 from sound import make as sound
-H=os.path.dirname(os.path.abspath(__file__));FPS=30;DUR=12.2
+H=os.path.dirname(os.path.abspath(__file__));FPS=30;DUR=10
 def votes(v):
     b=base64.b64decode(v);return [b[i>>3]>>(i&7)&1 for i in range(2500)]
 def usd(v):return f"${v/1e6:.1f}M" if v>=1e6 else f"${round(v/1e3):,}K"
