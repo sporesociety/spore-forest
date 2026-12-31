@@ -1,0 +1,19 @@
+name: Make the animated metadata
+on:
+  workflow_dispatch:
+    inputs:
+      animations: {description: 'ipfs:// link of the uploaded animations folder', required: true}
+      only: {description: 'Test first: Spore numbers to animate, such as 1. Empty means all 2,500', default: '1'}
+permissions: {contents: read}
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: node metadata-update/make.mjs
+        env: {ANIMATIONS: '${{ inputs.animations }}', ONLY: '${{ inputs.only }}'}
+      - uses: actions/upload-artifact@v4
+        with: {name: metadata, path: metadata, if-no-files-found: error}
