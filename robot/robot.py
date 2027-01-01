@@ -150,7 +150,7 @@ def tags(p,service):
     if service in('threads','facebook'):return ''
     if service in('bluesky','mastodon'):return a['short']
     return f"{a['long']} {c}".strip() # TikTok and Instagram, five at most
-FOOT={'twitter':'','x':'','threads':'Research only. Not advice.','bluesky':''}
+FOOT={'twitter':'Research only. Not advice.','x':'Research only. Not advice.','threads':'Research only. Not advice.','bluesky':''}
 def caption(p,service):return '\n\n'.join(x for x in(p['text']+' 🍄',FOOT.get(service,'Free to use at sporesociety.xyz\nResearch only. Not advice.'),tags(p,service)) if x)
 # ---------- the two steps
 def make():
