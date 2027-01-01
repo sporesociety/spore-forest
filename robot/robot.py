@@ -10,6 +10,7 @@ H=os.path.dirname(os.path.abspath(__file__));D=os.environ.get('ROBOT_DIR','robot
 KEY=os.environ.get('BUFFER_KEY','').strip();LIVE=os.environ.get('ROBOT_MODE','').strip().lower()=='on';API=os.environ.get('BUFFER_API','https://api.buffer.com');UP=os.environ.get('BUFFER_UPLOAD','https://uploads.buffer.com/uploads/url')
 POST='mutation($i:CreatePostInput!){createPost(input:$i){__typename ... on PostActionSuccess{post{id}} ... on MutationError{message}}}'
 MANGA=os.environ.get('MANGA_URL','https://raw.githubusercontent.com/'+os.environ.get('GITHUB_REPOSITORY','sporesociety/spore-forest')+'/main/manga');REELS=False # turn this on to put the coin videos on Instagram too
+PAUSED={'tiktok'} # accounts that get nothing for now. Empty it with set() to start again
 ET=ZoneInfo('America/New_York');now=time.time()
 def load(p,d):
     try:return json.load(open(p))
@@ -209,8 +210,13 @@ def send_one(p):
     due=dt.datetime.now(ET).replace(hour=p['hour'],minute=random.randint(0,12),second=0,microsecond=0)
     if due<dt.datetime.now(ET)+dt.timedelta(minutes=15):due=dt.datetime.now(ET)+dt.timedelta(minutes=20)
     base=f"{os.environ['MEDIA_URL'].rstrip('/')}/{p['name']}";asset={};ok=0;C=channels();print('accounts:',', '.join(c['service'] for c in C) or 'none connected')
+    X=[c for c in C if c['service'].lower() in('twitter','x')]
+    if len(X)>1: # the sales bot has its own X page. Coin videos only go to the X account this robot already knows
+        known={i for q in state['posts'] for i in q.get('ids',{})};C=[c for c in C if c not in X or c['id'] in known]
+        if not any(c in C for c in X):print('PROBLEM: two X accounts and neither has been used before, so X was skipped')
     for c in C:
         if c['service'].lower()=='instagram' and not REELS:continue # Instagram is just for the manga
+        if c['service'].lower() in PAUSED:print('paused, skipping',c['service']);continue
         s=c['service'].lower();cut='-x' if s in('twitter','x') and os.path.exists(f"{D}/media/{p['name']}-x.mp4") else '';key=(c['org'],cut)
         try:
             if key not in asset:
