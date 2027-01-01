@@ -128,7 +128,7 @@ def words(o,sc):
         return f"{top}\n\n{mid}\n\n{r.choice(['Do you agree with them?','Are they right?','What do you think?'])} Answer tomorrow at 6",f"Will ${s} crash? 2,500 Spores vote"
     if o['kind']=='answer':
         s=o['sym'];e=f"It's down {sc['drop']}%" if sc['drop'] else 'It crashed' if sc['upbad'] else "It's "+sc['up'].lower() if sc['up'].startswith('Up') else "It's still standing"
-        return f"Yesterday {n:,} of our 2,500 Spores said ${s} would crash within a day\n\n{e}\n\n{sc['note']} Next coin tomorrow at 9",f"Did ${s} crash? The Spores' answer"
+        return f"Yesterday {n:,} of our 2,500 Spores said ${s} would crash within a day\n\n{e}\n\n{sc['note']+' ' if sc['note'] else ''}Next coin tomorrow at 9",f"Did ${s} crash? The Spores' answer"
     if o['kind']=='spore':
         a=[f"Meet Spore {o['star']}\n\nIt caught {o['hit']:,} of {o['bad']:,} coins that crashed and cleared {o['clear']:,} of {o['ok']:,} that didn't crash\n\nSomebody owns this one",f"Spore {o['star']} takes its job seriously\n\n{o['hit']:,} crashes caught so far this season\n\nEvery Spore has its own brain and its own record"];t=r.choice(a);return t,f"Meet Spore {o['star']} | 2,500 NFTs that vote on coins"
     s,d,w=o['sym'],sc['drop'],usd(o['mc'])
