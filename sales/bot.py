@@ -19,27 +19,45 @@ HERE=os.path.dirname(os.path.abspath(__file__));STATE=os.environ.get('STATE') or
 OS_API=os.environ.get('OS_API') or 'https://api.opensea.io/api/v2'
 API=os.environ.get('BUFFER_API') or 'https://api.buffer.com';UP=os.environ.get('BUFFER_UPLOAD') or 'https://uploads.buffer.com/uploads'
 # ---------- words
-LINES={'Wild':['he has moved out','new place. same hat','he packed light','somebody has to water him now','he did not ask who you are','he says hi. he did not say hi','rent is due','he brought nothing','he is standing in your hallway','please be normal around him','he has chosen a corner','he was asleep for most of this','he wants to know where the soil is','the paperwork was damp'],
- 'Glowing':['you will not need a lamp','he does not turn off','do not ask why he is glowing','he was like this when we found him','sleep will be difficult'],
- 'Ghost':['technically he was already in your house','he went through the wall','he does not need a key','you may not see him for a while','he is behind you. he means well'],
- 'Golden':['he is insufferable now','he asked for a bigger room','he would like to speak to a manager','he does not carry cash'],
- 'Void':['we are so sorry','do not make eye contact','he was not for sale. and yet','he already knew your address']}
-SAME=['they left together','somebody has a bigger house now','they asked for one room','all in the same car']
-MANY=['nobody said goodbye','they took the good chairs','it is quiet in here','we counted twice','busy morning. could be any time of day']
+LINES={
+ 'Wild':['feels good man','feels damp man','he is so back','it is so over for the last guy','he told his mom he got a job','he has never paid rent and will not start now','comfy','he looked at the chart once. never again','ser he lives here now','few understand. he is not one of them','he was asleep for most of this','he has been standing in your kitchen since tuesday','he brought one sock and a dream','he thinks you are his dad now','no thoughts. only hat','he said gm and then nothing for six hours','he does not know what an eth is','he touched grass. he is from there','tfw you get picked and have to act normal about it','we told him it was a holiday','he left a wet patch and a note. the note was also wet','he has a plan. it is to sit down','he packed a sandwich. it was for the trip. it is gone','he asked if you have wifi and then a floor','his therapist is a log','he put it all on sitting still','please do not tap him','he did nothing and got picked. there is hope for us all','the last guy said take care of him. the last guy was crying','born to spore. forced to move'],
+ 'Glowing':['he is not radioactive. we asked him and he said no','he does not turn off. we tried','sleep is over for you','he is the night light now','we do not know why he glows. he does not know either','feels bright man','he was like this when we found him'],
+ 'Ghost':['he was already in your house. this is just paperwork','he went through the wall. there was a door','feels dead man','he is behind you. he means well','he has been dead for years and still has a better week than us','he tried to sign for it. the pen fell through'],
+ 'Golden':['he is insufferable now','he asked to speak to a manager. we do not have one','he only sits on the good log','feels expensive man','he is solid gold and still asked to borrow five dollars','he will mention it at dinner'],
+ 'Void':['we are so sorry','do not make eye contact','he already knew your address','feels nothing man','he was not for sale. and yet','he looked into the abyss and asked it to move over','the lights went out when we typed this']}
+SAME=['they left together','he only came for one. we have all been there','they asked for one room. it is so over for the landlord','it is a sleepover now','ser this is a family now','the group chat is moving in','one guy did this. we are not going to ask']
+MANY=['it is happening','we turned around for one second','it is quiet in here','nobody said goodbye','they took the good log','we are down bad on roommates','ser where did everyone go']
+# The jokes above are used as they are. These two halves get put together: one thing he did, one thing we have to say about it
+DID={
+ 'Wild':['he brought one wet sock','he has been staring at a wall since noon','he calls the fridge sir','he sleeps standing up','he is scared of the toaster','he owns one spoon and no bowl','he waves at parked cars','he showed up with a bag of dirt','he claps when the elevator opens','he says gm at midnight','he lost a staring contest to a potato','he pays rent in soil','he laughed at a meme from 2016','he wears the hat in the shower','he eats soup with a fork','he named the doormat kevin','he is on a call with a plant','he has 47 tabs open and they are all weather','he got lost in the hallway','he asked the moon for directions','he got a gym membership to sit down in','he replied to a spam email and made a friend','he is watching paint dry for the second time','he waits for the microwave like it is a bus','he brought his own puddle','he keeps one crumb for emergencies','he practiced saying hello and then hid','he put a tiny coat on a rock','he tipped the self checkout','he is two inches tall and has opinions'],
+ 'Glowing':['he lights up when he lies','he got asked to leave the cinema','moths follow him to work','he lost at hide and seek again','he reads under his own hat','he thinks the sun is copying him','he glows brighter when you look away'],
+ 'Ghost':['he knocks from the inside','he haunts one specific chair','he said boo and then said sorry','he waves and nobody waves back','he fell through the couch again','he is scared of the other ghosts','he moved your keys two inches'],
+ 'Golden':['he polishes himself at parties','he brought his own red carpet','he insured his hat','he calls us the staff','he bit himself to check','he only answers to sir','he tips in compliments about himself'],
+ 'Void':['he stands in the corner and the corner got bigger','he blinked and it was wednesday','the plants lean away from him','he said one word and the clocks stopped','he has no reflection and looks great','he whispered to the fridge and now it is empty'],
+ 'SAME':['they brought one suitcase and it is all hats','they are fighting over the window','they all want the same chair','they told the neighbors they are one guy in a coat','they split one sandwich','they are all called dave now','they started a club about nothing'],
+ 'MANY':['the hallway is empty','somebody took the kettle','the group chat went silent','they left one shoe','the log is lonely now','we found a goodbye note and it was wet','the couch still has their shape']}
+HE=['feels good man','few understand','he calls it a strategy','he is very proud of this','we did not ask','he will not be taking questions','nobody knows why','it is so over','we are so back','this is his whole personality','he thinks this is normal','ser please','his mom is worried','we stopped asking','anyway','he is thriving','he is doing his best','it is a lifestyle','we support him','no further details']
+THEY=['feels weird man','few understand','we did not ask','nobody knows why','it is so over','we are so back','ser please','anyway','this is fine','no further details','we are not crying']
+def joke(kind,ready,state,rnd):
+    """Never the same line twice. It also waits before using the same first half again."""
+    used=state.setdefault('said',[]);was=set(used);did=DID[kind];tags=THEY if kind in('SAME','MANY') else HE
+    fresh=[l for l in ready if l not in was]
+    a=[p for u in used for p in did if u.startswith(p+'. ')][-(len(did)*3//4):];b=[t for u in used for t in tags if u.endswith('. '+t)][-6:]
+    made=[f'{d}. {t}' for d in did if d not in a for t in tags if t not in b and f'{d}. {t}' not in was] or [f'{d}. {t}' for d in did for t in tags if f'{d}. {t}' not in was]
+    l=rnd.choice(fresh if fresh and (not made or rnd.random()<.5) else made or ready);used.append(l);state['said']=used[-5000:];return l
 def money(x):return f'${x:,.2f}' if x<1000 else f'${x:,.0f}'
 def amount(s,eth):
     a=s['amount'];t=f'{a:.6f}'.rstrip('0').rstrip('.') if a<1 else f'{a:,.4f}'.rstrip('0').rstrip('.')
     usd=a*eth if s['symbol'] in('ETH','WETH') and eth else a if s['symbol'] in('USDC','USDT','DAI') else None
     return f"{t} {s['symbol']}"+(f' ({money(usd)})' if usd else ''),usd
-def pick(pool,state,rnd):
-    used=state.setdefault('said',[]);free=[l for l in pool if l not in used[-10:]] or pool;l=rnd.choice(free);used.append(l);state['said']=used[-40:];return l
+    used=state.setdefault('said',[]);old=[l for l in used if l in pool][-(len(pool)-2):];l=rnd.choice([l for l in pool if l not in old]);used.append(l);state['said']=used[-150:];return l
 def words(g,eth,state,rnd):
     if len(g)==1:
         s=g[0];tier=spore.Spore(s['id']).tier;a,_=amount(s,eth);name=f"Spore #{s['id']}" if tier=='Wild' else f"{tier} Spore #{s['id']}"
-        return f"{name} just sold\n\n{a}\n\n{pick(LINES[tier],state,rnd)} 🍄"
+        return f"{name} just sold\n\n{a}\n\n{joke(tier,LINES[tier],state,rnd)} 🍄"
     ids=[f"#{s['id']}" for s in g];show=', '.join(ids[:8])+(f' and {len(ids)-8} more' if len(ids)>8 else '')
     usd=[amount(s,eth)[1] for s in g];total=f"\n\n{money(sum(usd))} for the lot" if all(u is not None for u in usd) else ''
-    return f"{len(g)} Spores just sold\n\n{show}{total}\n\n{pick(SAME if len({s['buyer'] for s in g})==1 else MANY,state,rnd)} 🍄"
+    return f"{len(g)} Spores just sold\n\n{show}{total}\n\n{joke('SAME',SAME,state,rnd) if len({s['buyer'] for s in g})==1 else joke('MANY',MANY,state,rnd)} 🍄"
 # ---------- the moving picture
 SEQ=[0,4,5,6,7,0,0,0]+list(range(8,40))
 def gif(ids):
