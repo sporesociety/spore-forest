@@ -10,9 +10,14 @@ async function setup(s){S=s;[sheet,logo]=await Promise.all([load('art/all.png'),
 function mosaic(p,after){q.imageSmoothingEnabled=false;let n=0;for(let i=0;i<2500;i++){const x=LEFT+i%COL*W,y=TOP+(i/COL|0)*W,done=order[i]<p,bad=S.v[i];if(done&&bad)n++;q.drawImage(done?(bad?tiles.red:tiles.dim):tiles.plain,i%50*24,(i/50|0)*24,24,24,x,y,W,W)}return n}
 function cam(z,k,f){const sx=LEFT+(k%COL+.5)*W,sy=TOP+((k/COL|0)+.5)*W,mx=LEFT+525,my=TOP+525;q.beginPath();q.rect(LEFT,TOP,1050,1050);q.clip();q.translate(mx,my);q.scale(z,z);const h=525/z,lim=(v,o)=>Math.max(o+h,Math.min(o+1050-h,v));q.translate(-lim(mx+(sx-mx)*f,LEFT),-lim(my+(sy-my)*f,TOP))}
 const io=x=>{x=cl(x);return x<.5?4*x**3:1-(-2*x+2)**3/2};
+// the Spore we're talking about. Everyone else goes dark, and he steps out of the crowd in full colour with a gold frame and his vote. z, k and f are the camera, b is how far out he is, from 0 to 1
+function star(z,f,b,seen,size){if(seen<=0)return;const k=S.star-1,X=LEFT+525,Y=TOP+525,h=525/z,lim=(v,o)=>Math.max(o+h,Math.min(o+1050-h,v)),px=X+(LEFT+(k%COL+.5)*W-lim(X+(LEFT+(k%COL+.5)*W-X)*f,LEFT))*z,py=Y+(TOP+((k/COL|0)+.5)*W-lim(Y+(TOP+((k/COL|0)+.5)*W-Y)*f,TOP))*z;
+ const w=size||Math.max(48,W*z*(1+.7582*b)),e=Math.max(5,w*.032),lab=w*.2,pad=e+6,x=Math.max(LEFT+pad,Math.min(LEFT+1050-pad-w,px+(size?(X-px)*b:0)-w/2)),y=Math.max(TOP+pad,Math.min(TOP+1050-pad-w-(b>.3?lab:0),py+(size?(Y-lab/2-py)*b:0)-w/2));
+ q.save();q.beginPath();q.rect(LEFT,TOP,1050,1050);q.clip();q.globalAlpha=.66*b;q.fillStyle='#17100c';q.fillRect(LEFT,TOP,1050,1050);q.globalAlpha=cl(seen*4);const full=b>.3?lab:0;q.fillStyle='#17100c';q.fillRect(x-e-6,y-e-6,w+2*e+12,w+2*e+12+full);q.fillStyle=C.gold;q.fillRect(x-e,y-e,w+2*e,w+2*e+full);q.imageSmoothingEnabled=false;q.drawImage(sheet,k%50*24,(k/50|0)*24,24,24,x,y,w,w);
+ if(full){q.textBaseline='alphabetic';text(size?`#${S.star} voted ${S.v[k]?'crash':'no crash'}`:S.v[k]?'votes crash':'votes no crash',x+w/2,y+w+e*.4+lab*.72,w*.118,C.ink,820,'center',w*.94)}q.restore();q.globalAlpha=1}
 // a coin people are trading right now. The Spores vote, one of them disagrees, and the answer comes tomorrow
 function call(t){q.globalAlpha=1;q.fillStyle=C.soil;q.fillRect(0,0,1080,1920);q.textBaseline='alphabetic';if(t>=8){q.fillStyle=C.paper;q.fillRect(0,0,1080,1920);endcard();return}
- const a=1-io((t-.5)/1.2),b=S.lone?io((t-4.3)/.9)*(1-io((t-6.2)/.7)):0,z=Math.exp(Math.log(13)*Math.max(a,b)),f=z>1?(1-1/z)/(1-1/13):0,p=cl((t-1.9)/2.1);q.save();cam(z,(t>3?S.star:S.open)-1,f);const n=mosaic(p>=1?1.01:p);q.restore();
+ const a=1-io((t-.5)/1.2),b=S.lone?io((t-4.3)/.9)*(1-io((t-6.2)/.7)):0,z=Math.exp(Math.log(13)*Math.max(a,b)),f=z>1?(1-1/z)/(1-1/13):0,p=cl((t-1.9)/2.1);q.save();cam(z,(t>3?S.star:S.open)-1,f);const n=mosaic(p>=1?1.01:p);q.restore();if(S.lone&&t>4.05)star(z,f,b,t-4.05);
  if(t<1.9){text('$'+S.sym,70,320,120,C.bone,800);text(S.hot,70,435,92,S.hotbad?C.red:C.gold,760);text('2,500 Spores took a look',70,515,50,C.root,560)}
  else if(t<4.3||!S.lone&&t<6.2){text('$'+S.sym,70,275,60,C.root,650);text(num(n),70,435,170,C.red,800);text('of 2,500 say it will crash',70,515,56,C.bone,650)}
  else if(t<6.2){text(`Spore ${S.star}`,70,320,104,C.bone);text('disagrees',70,435,104,C.gold);text(S.many?'Most of them say it will crash':'Most of them say it won’t',70,515,50,C.root,560)}
@@ -22,7 +27,7 @@ function draw(t){if(S.kind==='call')return call(t);t=beat(t);if(S.kind==='spore'
   const p=cl((t-2.1)/3.4);
   // open close on one Spore, then pull back to all 2,500 before the vote
   const e0=cl((t-.55)/1.45),ez=e0<.5?4*e0**3:1-(-2*e0+2)**3/2,z=Math.exp(Math.log(13)*(1-ez))*(1+.04*(1-ez)*Math.sin(t*3)),k0=S.star-1,sx=LEFT+(k0%COL+.5)*W,sy=TOP+((k0/COL|0)+.5)*W,mx=LEFT+525,my=TOP+525,f=z>1?(1-1/z)/(1-1/13):0,cx=mx+(sx-mx)*f,cy=my+(sy-my)*f;
-  q.save();q.beginPath();q.rect(LEFT,TOP,1050,1050);q.clip();q.translate(mx,my);q.scale(z,z);q.translate(-cx,-cy);const n=mosaic(p>=1?1.01:p);q.restore();q.textBaseline='alphabetic';
+  q.save();q.beginPath();q.rect(LEFT,TOP,1050,1050);q.clip();q.translate(mx,my);q.scale(z,z);q.translate(-cx,-cy);const n=mosaic(p>=1?1.01:p);q.restore();if(t>7.75){const g=io((t-7.95)/.75);star(1,0,g,t-7.75,48+432*g)}q.textBaseline='alphabetic';
   if(t<2.1){text(S.hook[0],70,305,86,C.bone);text(S.hook[1],70,405,86,C.gold);text(S.hook[2],70,495,44,C.root,520)}
   else if(t<6.3){text('$'+S.sym,70,275,60,C.root,650);text(num(n),70,435,170,C.red,800);text('of 2,500 Spores say crash',70,515,56,C.bone,650)}
   else if(t<7.2){text('One day later',70,410,110,C.bone,780)}
