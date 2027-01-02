@@ -1,13 +1,15 @@
 {
- "since": 1798835423,
+ "since": 1798849127,
  "seen": [
-  "0xa6b10608b7034b007a2bedb4df22f05837fc7cf6520fa8925bfa76f1d91af6a9-1363"
+  "0xa6b10608b7034b007a2bedb4df22f05837fc7cf6520fa8925bfa76f1d91af6a9-1363",
+  "0xd65decb94502bf4625a88df788925f41d30083038ceb1d05964278f7fcbb1665-412"
  ],
  "day": "2027-01-01",
- "count": 1,
+ "count": 2,
  "start": 1798835256,
  "said": [
-  "born to spore. forced to move"
+  "born to spore. forced to move",
+  "he asked the moon for directions. it is so over"
  ],
  "page": {
   "handle": "sporesalebot",
