@@ -1,0 +1,221 @@
+{
+ "posts": [
+  {
+   "day": "2026-12-30",
+   "t": 1798655772,
+   "key": "CFdRm7hZ3acJfnn7goZ5mLx6hmafWgyzRur4hGJcpump1798516262781",
+   "kind": "called",
+   "sym": "SI",
+   "star": 974,
+   "hook": "spot",
+   "hour": 12,
+   "tags": "traders",
+   "chain": "solana",
+   "name": "2026-12-30-called-SI",
+   "text": "$SI said it was worth $294K\n\n2,295 of 2,500 Spores said crash\n\nOne day later it was down 99%",
+   "title": "2,500 Spores vote on $SI",
+   "ids": {
+    "6b354ca1ff36e1dda246a590": "6b354f390ddb17bb3e02f7c2",
+    "6b354c87ff36e1dda246a407": "6b354f391ce30ac4b70cf0b1"
+   }
+  },
+  {
+   "day": "2026-12-31",
+   "slot": "am",
+   "t": 1798718155,
+   "key": "6Hk8DBCo4XBVBVQSCcLEDZfTqU6bRdP6GxL5pVtVpump1798718318962",
+   "kind": "call",
+   "sym": "faucet",
+   "star": 1849,
+   "hook": null,
+   "hour": 9,
+   "tags": "careful",
+   "chain": "solana",
+   "name": "2026-12-31-call-faucet",
+   "text": "$faucet is up 2,159% in a day\n\n1,281 of our 2,500 Spores say it will crash within a day\n\nAre they right? Answer tomorrow at 6",
+   "title": "Will $faucet crash? 2,500 Spores vote",
+   "a": "6Hk8DBCo4XBVBVQSCcLEDZfTqU6bRdP6GxL5pVtVpump",
+   "ids": {
+    "6b354ca1ff36e1dda246a590": "6b3643ba066df54c820a9de3",
+    "6b354c87ff36e1dda246a407": "6b3643bc066df54c820a9e00"
+   },
+   "live": {
+    "a": "6Hk8DBCo4XBVBVQSCcLEDZfTqU6bRdP6GxL5pVtVpump",
+    "t": 1798718318962,
+    "v": "3X3mhwowygyS9NV3772ofsi+VhG2PIDC2rDvJFkZSwV7SWmEE7EKdEuOsgkbVuOjgEHCAfJGp/0uCu8pcZo92gk2lFzR1Omrz73tpqZTocJ+kkQNXfC5hmDukDTuQmbOMtApzQ6tqXP9rp0jpSdkJ6edtPlEMIf5t3dU5EjS3/0yvh+siI7ingswRGNx6VcxtYd929fx34yzUTW1oU4J6DDpWljoBNPq0iupQ1JxeON5lGO15L7qvw5LUiYvfQbNveesBCncBcU6zWgjxz9TEMeW+gApIGS8gh6DFdABSD7+1n9JuDj6ZFuT47ioG5PtAb6IrTe6zqEzehNbh7V5vmJ205a8wR0QPx9e1yje6k9Fs9bFtz1vbJ7wknbjjKeakpFacqCUxamsO/v+9MOnzrt0UWWj3yOGCg==",
+    "price": 0.0005856,
+    "liq": 56948.54,
+    "mc": 585592
+   },
+   "score": {
+    "6b354ca1ff36e1dda246a590": 124.0,
+    "6b354c87ff36e1dda246a407": 0.0
+   },
+   "answered": true
+  },
+  {
+   "day": "2026-12-31",
+   "slot": "pm",
+   "t": 1798718155,
+   "key": "2PHvqrnEXDsSdQJjdsmYukbrGAP8G22t8UtMnTy2pump1798516262781",
+   "kind": "called",
+   "sym": "TERREVA",
+   "star": 923,
+   "hook": "answer",
+   "hour": 18,
+   "tags": "traders",
+   "chain": "solana",
+   "name": "2026-12-31-called-TERREVA",
+   "text": "$TERREVA said it was worth $236K\n\n2,423 of 2,500 Spores said crash\n\nOne day later it was down 99%",
+   "title": "2,500 Spores vote on $TERREVA",
+   "a": "2PHvqrnEXDsSdQJjdsmYukbrGAP8G22t8UtMnTy2pump",
+   "ids": {
+    "6b354ca1ff36e1dda246a590": "6b3643be066df54c820a9fac",
+    "6b354c87ff36e1dda246a407": "6b3643bf6fcef7f14c82175f"
+   },
+   "score": {
+    "6b354ca1ff36e1dda246a590": 65.0,
+    "6b354c87ff36e1dda246a407": 0.0
+   }
+  },
+  {
+   "day": "2027-01-01",
+   "slot": "am",
+   "t": 1798804500,
+   "key": "0xDcDd3A0425770Fea7f4D90FD8810e08FDe6b2CA91798804668838",
+   "kind": "call",
+   "sym": "GEN",
+   "star": 1081,
+   "hook": null,
+   "hour": 9,
+   "tags": "careful",
+   "chain": "base",
+   "name": "2027-01-01-call-GEN",
+   "text": "$10.5M of $GEN was traded in a day\n\n1,420 of our 2,500 Spores say it will crash within a day\n\nDo you agree with them? Answer tomorrow at 6",
+   "title": "Will $GEN crash? 2,500 Spores vote",
+   "a": "0xDcDd3A0425770Fea7f4D90FD8810e08FDe6b2CA9",
+   "ids": {
+    "6b354ca1ff36e1dda246a590": "6b3794fa5871fb99d562b252",
+    "6b354c87ff36e1dda246a407": "6b3794fc5871fb99d562b26b"
+   },
+   "live": {
+    "a": "0xDcDd3A0425770Fea7f4D90FD8810e08FDe6b2CA9",
+    "t": 1798804668838,
+    "v": "t3N85rrQ2yyRze1/2v753/5e7Je7aEuTx5HpRlIx7yf5HgXtVy3KzgtwuNWpXjmh6IaGrpPUzV3uY+kvsRKtnUd02N3pndrrizyoNr/lDNLCEHxcX64aHGyHtPzvVt6clxn94L0qrkrN9Kq3+u5VLt81g+FHZMPLcz4RCll8v2mc1yuMrO3+yGbbuGN3sc7z4SV+78qB367ul63tlP4P8azsT0j4wcOqME27EhF5fs2PgaW97peJ1ePfVHMFdndmn9+VLe3Xm4C3S876BaN3soJGe4NnOabz5tCCsLlHxE46nr3CvDX/9ofSV6jqL4/91vzC2TJgr0YJmB/f67+rvU7F7/e8149oa2Z9/nhqthpENuDAqf1AZJf1/haDffOjmnXOYlk9hp0Ol2z8/5v3myvp+3WZ1D8sBA==",
+    "price": 0.02432,
+    "liq": 450447.13,
+    "mc": 16378696
+   },
+   "score": {
+    "6b354ca1ff36e1dda246a590": 82.0
+   },
+   "answered": true
+  },
+  {
+   "day": "2027-01-01",
+   "slot": "pm",
+   "t": 1798804500,
+   "key": "answer6Hk8DBCo4XBVBVQSCcLEDZfTqU6bRdP6GxL5pVtVpump1798718318962",
+   "kind": "answer",
+   "sym": "faucet",
+   "star": 1849,
+   "hook": "answer",
+   "hour": 18,
+   "tags": "careful",
+   "chain": "solana",
+   "name": "2027-01-01-answer-faucet",
+   "text": "Yesterday 1,281 of our 2,500 Spores said $faucet would crash within a day\n\nIt's down 74%\n\nNo crash. They got it wrong. Next coin tomorrow at 9",
+   "title": "Did $faucet crash? The Spores' answer",
+   "a": "6Hk8DBCo4XBVBVQSCcLEDZfTqU6bRdP6GxL5pVtVpump",
+   "ids": {
+    "6b354ca1ff36e1dda246a590": "6b3794fe5871fb99d562b26d",
+    "6b354c87ff36e1dda246a407": "6b37950085d68a419c2c0d64"
+   },
+   "score": {
+    "6b354ca1ff36e1dda246a590": 0.0
+   }
+  },
+  {
+   "day": "2027-01-02",
+   "slot": "am",
+   "t": 1798890430,
+   "key": "A6oPdSiPfooesLHUaf6q5dc6Zssri7nFoGhNrYL2pump1798890595678",
+   "kind": "call",
+   "sym": "DIABLO",
+   "star": 1272,
+   "hook": null,
+   "hour": 9,
+   "tags": "careful",
+   "chain": "solana",
+   "name": "2027-01-02-call-DIABLO",
+   "text": "$DIABLO is up 647% in a day\n\nOnly 375 of our 2,500 Spores say it will crash within a day. That doesn't make it safe\n\nAre they right? Answer tomorrow at 6",
+   "title": "Will $DIABLO crash? 2,500 Spores vote",
+   "a": "A6oPdSiPfooesLHUaf6q5dc6Zssri7nFoGhNrYL2pump",
+   "ids": {},
+   "live": {
+    "a": "A6oPdSiPfooesLHUaf6q5dc6Zssri7nFoGhNrYL2pump",
+    "t": 1798890595678,
+    "v": "CAAQZABFqAAADCACAwfqcREAAAxAgAAEwgBgAACQoQEQEAFDAEAABBEAA0BARCAKggQgAIAEogQAAFAAAEwA0BgAIkAAgAhAhAAAADpgBQIAABkEEAAEAISQEBABCCAIAACIAaghiAIZIkAACIAQCHQAADAEAIQAAooCAAAAgKgCAAIIAAQOSIBIQEQAASEgASEAAAABFAEIAICACkKAEAiGAkAAAgAAlAQqCMECQAAIAAggAAigSAAIAgALBSJaIYAABJGiAhAQQgQgBQAEMAAAIBEAgAKGKAJICEABCAQAgIBQsiBIAAAAQQAAiYAAKAFFBUCAAgEAEAJQJBAAIAAYBkIEBAMACCQAAAuAAAAAQAQEYSgAAACAAYQJIgEQEQMABAEBBAIAAQUUCIACAIUAEAQoCYADAA==",
+    "price": 0.0003348,
+    "liq": 55314.14,
+    "mc": 334158
+   }
+  },
+  {
+   "day": "2027-01-02",
+   "slot": "pm",
+   "t": 1798890430,
+   "key": "answer0xDcDd3A0425770Fea7f4D90FD8810e08FDe6b2CA91798804668838",
+   "kind": "answer",
+   "sym": "GEN",
+   "star": 1081,
+   "hook": "answer",
+   "hour": 18,
+   "tags": "careful",
+   "chain": "base",
+   "name": "2027-01-02-answer-GEN",
+   "text": "Yesterday 1,420 of our 2,500 Spores said $GEN would crash within a day\n\nIt's down 5%\n\nNo crash. They got it wrong. Next coin tomorrow at 9",
+   "title": "Did $GEN crash? The Spores' answer",
+   "a": "0xDcDd3A0425770Fea7f4D90FD8810e08FDe6b2CA9",
+   "ids": {}
+  }
+ ],
+ "learned": {
+  "kind": {
+   "call": 1.0,
+   "called": 0.52
+  },
+  "hook": {
+   "None": 1.0,
+   "answer": 0.52
+  },
+  "hour": {
+   "9": 1.0,
+   "18": 0.52
+  },
+  "tags": {
+   "traders": 0.52,
+   "careful": 1.0
+  }
+ },
+ "manga": [
+  {
+   "file": "003.jpg",
+   "day": "2026-12-30",
+   "on": "instagram",
+   "id": "6b356f171ce30ac4b71c3570"
+  },
+  {
+   "file": "001.jpg",
+   "day": "2026-12-31",
+   "on": "instagram",
+   "id": "6b3643b7066df54c820a9da9"
+  },
+  {
+   "file": "002.jpg",
+   "day": "2027-01-01",
+   "on": "instagram",
+   "id": "6b3794f85491fab3501c9fc4"
+  }
+ ]
+}
