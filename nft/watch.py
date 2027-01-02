@@ -61,16 +61,59 @@ def pull(d):
             if not nx:break
     big={s:len(r) for s,r in rows.items() if len(r)>1500}
     return dict(day=iso(d),all=dict(tot),big=big,chain={s:c for s,c in chain.items() if s not in big},sales={s:r for s,r in rows.items() if s not in big})
+# ---- Bitcoin. OpenSea has none, so these come from Ordinals Wallet, which reads every marketplace's sales off the chain. No key needed
+OW=os.environ.get('OW','https://turbo.ordinalswallet.com')
+def ow(path,**q):
+    s=getattr(loc,'o',None)
+    if s is None:s=loc.o=requests.Session();s.headers.update({'accept':'application/json','x-ow-client':'spore-society-study'})
+    for i in range(6):
+        try:r=s.get(OW+path,params=q,timeout=40)
+        except requests.RequestException:time.sleep(4*(i+1));continue
+        stat['btc calls']+=1;time.sleep(float(os.environ.get('OWWAIT') or .3))
+        if r.status_code==200:return r.json()
+        if r.status_code==404:return None
+        time.sleep(min(60,8*(i+1)))
+    raise RuntimeError('Ordinals Wallet did not answer '+path)
+def bitcoin():
+    M=unseal('btc.bin') or dict(upto=0,known=[],dead={},sales={});T=today*DAY
+    if M['upto']>=T:return
+    new={x['collection']['slug'] for x in (ow('/collections/trending') or {}).get('items') or [] if x.get('collection')}
+    if not M['known'] or today%7==0:
+        for o in range(0,int(os.environ.get('OWLIST') or 2000),100):
+            l=(ow('/collections',offset=o) or {}).get('collections') or [];new|={c['slug'] for c in l}
+            if not l:break
+    todo=sorted((set(M['known'])|{s for s in new if M['dead'].get(s,0)<today-6 and not s.startswith('zz-')}));S={}
+    for s in todo:
+        old=M['sales'].get(s) or [];cut=max(T-(BACK+2)*DAY,(M['upto']-3*DAY) if old else 0);R=[];b=None
+        for _ in range(60):
+            j=ow(f'/collection/{s}/sales',**dict(dict(limit=1000) if s in M['known'] or b else dict(limit=100),**({'before_height':b} if b else {})))
+            l=(j or {}).get('sales') or [];R+=l
+            if not l or not j.get('has_more') or l[-1]['block_timestamp']<cut or (b and l[-1]['block_height']>=b):break
+            b=l[-1]['block_height']
+        rows={x[6]:x for x in old if x[0]<cut and x[0]>=T-KEEP*DAY}
+        for x in R:
+            p=x.get('price_sats') or 0
+            if p<=0 or not cut<=x['block_timestamp']<T or x.get('seller_address')==x.get('buyer_address'):continue
+            k=h(x['txid']+x['inscription_id'])+h(x['inscription_id']);rows[k]=[x['block_timestamp'],float(f"{p/1e8/max(1,x.get('inscriptions_in_tx') or 1):.5g}"),'BTC',h(x['buyer_address']),h(x['seller_address']),x.get('kind')=='bid_fill',k]
+        if rows:S[s]=sorted(rows.values())
+        else:M['dead'][s]=today
+    seal('btc.bin',dict(upto=T,known=sorted(S),dead=M['dead'],sales=S));n=sum(map(len,S.values()));say('bitcoin collections',len(S),'sales',n);return True
 # ---- what a Spore looks at
 SAME={'WETH':'ETH','BETH':'ETH','WAPE':'APE','WRON':'RON','WPOL':'POL','WMATIC':'POL','MATIC':'POL','USDC.e':'USDC','WSOL':'SOL','WMON':'MON','WBNB':'BNB','WAVAX':'AVAX','WHYPE':'HYPE'}
 def load(days):
     S=defaultdict(list);CH={}
     for d in days:
         o=unseal(f'sales-{iso(d)}.bin');CH.update(o['chain'])
-        for s,r in o['sales'].items():S[s]+=[(d*DAY+t,p,SAME.get(y,y),b,l,y[:1]=='W' or y=='BETH',i) for t,p,y,b,l,i in r]
+        for s,r in o['sales'].items():
+            S[s]+=[(d*DAY+t,p,SAME.get(y,y),b,l,y[:1]=='W' or y=='BETH',i) for t,p,y,b,l,i in r]
+    B=unseal('btc.bin');btc=bool(B) and B['upto']>=(days[-1]+1)*DAY
+    if btc:
+        for s,r in B['sales'].items():
+            r=[tuple(x) for x in r if days[0]*DAY<=x[0]<(days[-1]+1)*DAY]
+            if r:S['btc:'+s]=r;CH['btc:'+s]='bitcoin'
     for s,r in S.items():
         r.sort();cur=Counter(x[2] for x in r).most_common(1)[0][0];S[s]=[x for x in r if x[2]==cur]
-    return S,CH
+    return S,CH,btc
 def mood(S,CH,T):
     c=Counter()
     for s,r in S.items():
@@ -85,7 +128,7 @@ def look(r,T,first,ch,m):
     lst=[x[1] for x in P[-30:]];ref=float(np.percentile(lst,25));p28=md(L);p7=md([x for x in P if x[0]>=T-7*DAY]);old=md([x for x in P if x[0]<T-28*DAY]);b=[x[3] for x in L];N=-99.
     f=[n(1),n(3),n(7),n(14),n(28),len(P),(T-P[-1][0])/DAY,len(set(b)),len({x[4] for x in L}),max(Counter(b).values())/len(b) if b else N,len(set(b)&{x[4] for x in L})/max(1,len(set(b))),len({x[0]//DAY for x in L}),
        len({int((T-1-x[0])//(7*DAY)) for x in L}),np.log10(p28) if p28 else N,np.log(p7/p28) if p7 and p28 else N,np.log(p28/old) if p28 and old else N,np.log(np.percentile(lst,75)/ref),sum(x[1]<=1.3*ref and x[0]>=T-28*DAY for x in P),sum(x[1]<=1.3*ref and x[0]>=T-7*DAY for x in P),
-       np.mean([x[5] for x in L]) if L else N,np.log1p(sum(x[1] for x in L)),min(90,(T-first)/DAY),{'ethereum':0,'solana':1,'base':2,'polygon':3,'ape_chain':4,'ronin':5,'robinhood':6}.get(ch,7),m('*'),m(ch),n(7)/max(1,n(28)/4)]
+       np.mean([x[5] for x in L]) if L else N,np.log1p(sum(x[1] for x in L)),min(90,(T-first)/DAY),{'ethereum':0,'solana':1,'base':2,'polygon':3,'ape_chain':4,'ronin':5,'robinhood':6,'bitcoin':8}.get(ch,7),m('*'),m(ch),n(7)/max(1,n(28)/4)]
     return [float(v) for v in f],ref
 NAMES='n1 n3 n7 n14 n28 n63 since buyers sellers top both days weeks price mv mv2 spread low low7 offers vol age chain market chainmood pace'.split()
 QS=('near7','near3','busier')
@@ -126,6 +169,9 @@ def main():
                 seal(f'sales-{iso(d)}.bin',o);done[0]+=1;say(iso(d),'sales',sum(o['all'].values()),'collections',len(o['sales']),'calls',stat['calls'],{k:v for k,v in stat.items() if k!='calls'})
                 if done[0]%8==0:save('Market days')
     with ThreadPoolExecutor(WORKERS) as ex:list(ex.map(work,range(WORKERS)))
+    try:
+        if bitcoin():save('Bitcoin')
+    except Exception as e:say('bitcoin skipped, will try again next time:',type(e).__name__,str(e)[:120])
     for f in os.listdir(MEM):
         if f.startswith('sales-') and f[6:16]<iso(today-KEEP):os.remove(f'{MEM}/{f}')
     if done[0]:save('Market days')
@@ -134,16 +180,20 @@ def main():
     run=run[::-1];say('days in a row',len(run))
     score=json.load(open(f'{MEM}/score.json')) if os.path.exists(f'{MEM}/score.json') else {'calls':{},'results':{},'exam':{}}
     if len(run)<91:say('not enough days yet to learn from');return
-    S,CH=load(run);T=today*DAY;start=run[0]*DAY;first={s:r[0][0] if r[0][0]>=start+3*DAY else start-90*DAY for s,r in S.items()}
+    S,CH,btc=load(run);T=today*DAY;start=run[0]*DAY;first={s:r[0][0] if r[0][0]>=start+3*DAY else start-90*DAY for s,r in S.items()}
     say('collections',len(S),'sales',sum(map(len,S.values())))
     # open old guesses
     for f in sorted(os.listdir(MEM)):
         if not f.startswith('calls-'):continue
         d=f[6:16];c0=int(dt.datetime.fromisoformat(d+'T00:00+00:00').timestamp())
         if d in score['results'] or c0+7*DAY>T:continue
-        o=unseal(f);res={};top=set(o['top']);det={}
+        o=unseal(f)
+        if not btc and any(s.startswith('btc:') for s in o['c']):say(d,'waits for bitcoin');continue
+        res={};top=set(o['top']);det={}
         for s,c in o['c'].items():det[s]=truth(S.get(s,[]),c0,c['ref'],c['n7'])
-        for g,ks in(('all',list(o['c'])),('top',[s for s in o['c'] if s in top])):
+        for g,ks in(('all',list(o['c'])),('top',[s for s in o['c'] if s in top]),('btc',[s for s in o['c'] if s.startswith('btc:')])):
+            if not ks:continue
+           
             for i,q in enumerate(QS):
                 y=[det[s][q] for s in ks];v=[int(o['c'][s]['v'][i]>TREES/2) for s in ks];b=[o['c'][s]['r'][i] for s in ks];res[f'{g}.{q}']=dict(n=len(ks),spores=round(float(np.mean(np.equal(v,y))),4),simple=round(float(np.mean(np.equal(b,y))),4),yes=round(float(np.mean(y)),4))
         score['results'][d]=res;seal(f'answers-{d}.bin',det);say('opened',d,res)
@@ -158,10 +208,13 @@ def main():
         Y=[np.array([y[i] for y in t[2]]) for t in tb]
         if len(tb)>1:
             Xa=np.vstack([t[1] for t in tb[1:]]);ya=np.concatenate(Y[1:]);p=grow(Xa,ya,800,1).predict_proba(tb[0][1])[:,1];b=rule(Xa,ya,tb[0][1],cols);y=Y[0];v0=tb[0][1][:,NAMES.index('vol')];ts=np.zeros(len(y),bool);e0=[j for j,(s,_) in enumerate(tb[0][0]) if CH[s]=='ethereum'];ts[sorted(e0,key=lambda j:-v0[j])[:100]]=True
-            for g,m in(('all',np.ones(len(y),bool)),('top',ts)):ex[f'{g}.{q}']=dict(n=int(m.sum()),spores=round(float(((p[m]>.5)==y[m]).mean()),4),simple=round(float((b[m]==y[m]).mean()),4),yes=round(float(y[m].mean()),4))
+            bt=np.array([CH[s]=='bitcoin' for s,_ in tb[0][0]])
+            for g,m in(('all',np.ones(len(y),bool)),('top',ts),('btc',bt)):
+                if not m.any():continue
+                ex[f'{g}.{q}']=dict(n=int(m.sum()),spores=round(float(((p[m]>.5)==y[m]).mean()),4),simple=round(float((b[m]==y[m]).mean()),4),yes=round(float(y[m].mean()),4))
         Xa=np.vstack([t[1] for t in tb]);ya=np.concatenate(Y);F=grow(Xa,ya,TREES,2);V=np.array([t.predict_proba(X.astype(np.float32))[:,1]>.5 for t in F.estimators_]);b=rule(Xa,ya,X,cols)
         for j,(s,_) in enumerate(K):out[s]['v'].append(int(V[:,j].sum()));out[s]['r'].append(int(b[j]))
-        votes[q]={s:np.packbits(V[:,j]).tobytes().hex() for j,(s,_) in enumerate(K) if s in set(top)};say('learned',q,{a:c for a,c in ex.items() if a.endswith(q)})
+        votes[q]={s:np.packbits(V[:,j]).tobytes().hex() for j,(s,_) in enumerate(K) if s in set(top) or s.startswith('btc:')};say('learned',q,{a:c for a,c in ex.items() if a.endswith(q)})
     # the real floor right now, for the ones people know
     for s in top:
         try:j=get(f'/collections/{s}/stats');out[s]['floor']=[j['total'].get('floor_price'),j['total'].get('floor_price_symbol')]
