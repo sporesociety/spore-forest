@@ -1,0 +1,85 @@
+{
+ "calls": {
+  "2027-01-02": {
+   "made": "2027-01-02T13:19:23+00:00",
+   "collections": 6984,
+   "weeks_learned": 5,
+   "seal": "f5ab659cc63896b067b3e7ab6f4607b6b4a473c0068ed332c311bab10f79fc76"
+  }
+ },
+ "results": {},
+ "exam": {
+  "2027-01-02": {
+   "all.near7": {
+    "n": 6887,
+    "spores": 0.7738,
+    "simple": 0.7481,
+    "yes": 0.387
+   },
+   "top.near7": {
+    "n": 100,
+    "spores": 0.9,
+    "simple": 0.91,
+    "yes": 0.86
+   },
+   "all.near3": {
+    "n": 6887,
+    "spores": 0.8462,
+    "simple": 0.8401,
+    "yes": 0.2418
+   },
+   "top.near3": {
+    "n": 100,
+    "spores": 0.9,
+    "simple": 0.9,
+    "yes": 0.78
+   },
+   "all.busier": {
+    "n": 6887,
+    "spores": 0.6913,
+    "simple": 0.656,
+    "yes": 0.344
+   },
+   "top.busier": {
+    "n": 100,
+    "spores": 0.59,
+    "simple": 0.53,
+    "yes": 0.47
+   }
+  }
+ },
+ "market": {
+  "days": 98,
+  "collections": 21494,
+  "sales": 2505596,
+  "chains": {
+   "ethereum": 10609,
+   "solana": 408,
+   "robinhood": 5301,
+   "monad": 150,
+   "polygon": 647,
+   "arc": 147,
+   "ronin": 144,
+   "base": 1870,
+   "arbitrum": 140,
+   "ink": 725,
+   "optimism": 44,
+   "hyperevm": 157,
+   "unichain": 12,
+   "ape_chain": 516,
+   "bera_chain": 63,
+   "gunzilla": 1,
+   "somnia": 17,
+   "megaeth": 25,
+   "soneium": 54,
+   "bsc": 248,
+   "shape": 61,
+   "flow": 3,
+   "avalanche": 64,
+   "zora": 9,
+   "sei": 8,
+   "animechain": 2,
+   "elysium": 69
+  }
+ }
+}
