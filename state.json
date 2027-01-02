@@ -151,7 +151,9 @@
    "text": "$DIABLO is up 647% in a day\n\nOnly 375 of our 2,500 Spores say it will crash within a day. That doesn't make it safe\n\nAre they right? Answer tomorrow at 6",
    "title": "Will $DIABLO crash? 2,500 Spores vote",
    "a": "A6oPdSiPfooesLHUaf6q5dc6Zssri7nFoGhNrYL2pump",
-   "ids": {},
+   "ids": {
+    "6b354ca1ff36e1dda246a590": "6b38e49c5491fab350b09e69"
+   },
    "live": {
     "a": "A6oPdSiPfooesLHUaf6q5dc6Zssri7nFoGhNrYL2pump",
     "t": 1798890595678,
@@ -177,7 +179,9 @@
    "text": "Yesterday 1,420 of our 2,500 Spores said $GEN would crash within a day\n\nIt's down 5%\n\nNo crash. They got it wrong. Next coin tomorrow at 9",
    "title": "Did $GEN crash? The Spores' answer",
    "a": "0xDcDd3A0425770Fea7f4D90FD8810e08FDe6b2CA9",
-   "ids": {}
+   "ids": {
+    "6b354ca1ff36e1dda246a590": "6b38e49e392b2fb2d33fae94"
+   }
   }
  ],
  "learned": {
@@ -216,6 +220,12 @@
    "day": "2027-01-01",
    "on": "instagram",
    "id": "6b3794f85491fab3501c9fc4"
+  },
+  {
+   "file": "004.jpg",
+   "day": "2027-01-02",
+   "on": "instagram",
+   "id": "6b38e49a6f411e80c706d04a"
   }
  ]
 }
