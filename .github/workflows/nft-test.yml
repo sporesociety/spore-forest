@@ -4,15 +4,14 @@ permissions: {contents: write}
 concurrency: {group: nft-test, cancel-in-progress: true}
 jobs:
   pull:
-    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
-    timeout-minutes: 65
+    timeout-minutes: 30
     env: {OPENSEA_API_KEY: '${{ secrets.OPENSEA_API_KEY }}'}
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q requests && N=$(cat n.txt) python pull.py
+      - run: pip install -q requests && python probe.py
       - if: always()
         run: |
           git config user.name spore-test && git config user.email spore-test@users.noreply.github.com
-          git add -f nft-sales.json.gz log.txt || true
+          git add -f log.txt || true
           git commit -qm "Test data [skip ci]" && git push -q
