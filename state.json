@@ -1,15 +1,20 @@
 {
- "since": 1798849127,
+ "since": 1798858655,
  "seen": [
   "0xa6b10608b7034b007a2bedb4df22f05837fc7cf6520fa8925bfa76f1d91af6a9-1363",
-  "0xd65decb94502bf4625a88df788925f41d30083038ceb1d05964278f7fcbb1665-412"
+  "0xd65decb94502bf4625a88df788925f41d30083038ceb1d05964278f7fcbb1665-412",
+  "0xc5393c55ed3e5018b129a72ccdb857cc79801ae6f1fe38d42b86851556d6038b-359",
+  "0xc5393c55ed3e5018b129a72ccdb857cc79801ae6f1fe38d42b86851556d6038b-1494",
+  "0xc5393c55ed3e5018b129a72ccdb857cc79801ae6f1fe38d42b86851556d6038b-1885",
+  "0x11a3edfda253df02102fccf6f33887a3ec533488bf3c1dad3c98adebba253b16-1892"
  ],
  "day": "2027-01-01",
- "count": 2,
+ "count": 3,
  "start": 1798835256,
  "said": [
   "born to spore. forced to move",
-  "he asked the moon for directions. it is so over"
+  "he asked the moon for directions. it is so over",
+  "they told the neighbors they are one guy in a coat. anyway"
  ],
  "page": {
   "handle": "sporesalebot",
