@@ -1,31 +1,22 @@
-keys ['sales', 'has_more', 'matched_inscriptions'] sample [{"block_height": 982775, "block_timestamp": 1798900052, "inscription_id": "19ec5492a9bdbda11b4a113125be2913d438074fea354951210aec1bd8416417i0", "sequence_number": 109149, "old_satpoint": "6aac0460a598ebcd75b77ffdc3e8f2b996a6f6acfefeab10f78f2e632719c47e:0:0", "new_satpoint": "f2994d9e899024f806aeeb07aa9c2613f073e781e16367779cc6a4a1972f49d7:0:0", "txid": "f2994d9e899024f806aeeb07aa9c2613f073e781e16367779cc6a4a1972f49d7", "inscriptions_in_tx": 1, "sighash": 129, "marketplace": 2, "signals": 9, "kind": "ask_fill", "seller_address": "bc1qy4wqrpd5t4xcg99mdeyssxauakv5c5fmtq66aw", "buyer_address": "bc1p8lzmu8hdcszq36en34ptek4eg5y2j4l7d7g784e06y50uwwhr07srrqv3x", "price_sats": 2899730, "trade_type": "sale"}, {"block_height": 982772, "block_timestamp": 1798898884, "inscription_id": "0742dfed0885f586890fb4388e5a6e13518d99f9e551f9abf3a1affd8f9da788i0", "sequence_number": 111046, "old_satpoint": "c5
-nodemonkes rows 100 7d 0 30d 0 63d 0 oldest d 20820.6 newest h 499694.7 []
-   volume {"from_height": 0, "to_height": 982778, "buckets": [{"date": "2023-12-29", "block_height_first": 823449, "block_height_last": 823484, "by_marketplace": {"3": {"count": 1092, "volume_sats": 530485275, "count_with_price": 1092, "count_items": 1098, "item_volume_sats": 561086447}}, "total": {"count": 1
-bitcoin-puppets rows 100 7d 0 30d 0 63d 0 oldest d 20820.6 newest h 499694.7 []
-   volume {"from_height": 0, "to_height": 982778, "buckets": [{"date": "2024-01-03", "block_height_first": 824218, "block_height_last": 824229, "by_marketplace": {"3": {"count": 235, "volume_sats": 230469388, "count_with_price": 235, "count_items": 299, "item_volume_sats": 293413526}}, "total": {"count": 235,
-omb rows 100 7d 0 30d 0 63d 0 oldest d 20820.6 newest h 499694.7 []
-   volume {"from_height": 0, "to_height": 982779, "buckets": [{"date": "2023-03-31", "block_height_first": 783395, "block_height_last": 783395, "by_marketplace": {"3": {"count": 4, "volume_sats": 86496620, "count_with_price": 4, "count_items": 4, "item_volume_sats": 86496620}}, "total": {"count": 4, "volume_s
-bitcoin-frogs rows 100 7d 0 30d 0 63d 0 oldest d 20820.6 newest h 499694.7 []
-   volume {"from_height": 0, "to_height": 982779, "buckets": [{"date": "2023-03-11", "block_height_first": 780232, "block_height_last": 780376, "by_marketplace": {"4": {"count": 520, "volume_sats": 79272430, "count_with_price": 520, "count_items": 520, "item_volume_sats": 79272430}, "1": {"count": 74, "volume
-runestone rows 100 7d 0 30d 0 63d 0 oldest d 20820.6 newest h 499694.7 []
-   volume {"from_height": 0, "to_height": 982779, "buckets": [{"date": "2024-03-14", "block_height_first": 834713, "block_height_last": 834726, "by_marketplace": {"3": {"count": 682, "volume_sats": 1361321760, "count_with_price": 682, "count_items": 830, "item_volume_sats": 1678891330}, "1": {"count": 2, "vol
-quantum-cats none {'sales': [], 'has_more': False, 'matched_inscriptions': 0}
-quantum_cats rows 100 7d 0 30d 0 63d 0 oldest d 20820.6 newest h 499694.7 []
-   volume {"from_height": 0, "to_height": 982764, "buckets": [{"date": "2024-02-06", "block_height_first": 829260, "block_height_last": 829280, "by_marketplace": {"3": {"count": 561, "volume_sats": 13334749199, "count_with_price": 561, "count_items": 639, "item_volume_sats": 14882547487}}, "total": {"count": 
-bitcoin-wizards rows 98 7d 0 30d 0 63d 0 oldest d 20820.6 newest h 499694.7 []
-   volume {"from_height": 0, "to_height": 982744, "buckets": [{"date": "2023-02-21", "block_height_first": 777684, "block_height_last": 777684, "by_marketplace": {"4": {"count": 1, "volume_sats": 1600000, "count_with_price": 1, "count_items": 1, "item_volume_sats": 1600000}}, "total": {"count": 1, "volume_sat
-bitcoinpunks rows 100 7d 0 30d 0 63d 0 oldest d 20820.6 newest h 499694.7 []
-   volume {"from_height": 0, "to_height": 982779, "buckets": [{"date": "2023-02-24", "block_height_first": 778038, "block_height_last": 778101, "by_marketplace": {"4": {"count": 2, "volume_sats": 7000000, "count_with_price": 2, "count_items": 2, "item_volume_sats": 7000000}}, "total": {"count": 2, "volume_sat
-bitcoin-punks none {'sales': [], 'has_more': False, 'matched_inscriptions': 0}
-ordinal-punks rows 37 7d 0 30d 0 63d 0 oldest d 20820.6 newest h 499694.7 []
-   volume {"from_height": 0, "to_height": 982776, "buckets": [{"date": "2023-03-08", "block_height_first": 779880, "block_height_last": 779880, "by_marketplace": {"1": {"count": 1, "volume_sats": 269521013, "count_with_price": 1, "count_items": 1, "item_volume_sats": 269521013}}, "total": {"count": 1, "volume
-taproot-wizards rows 99 7d 0 30d 0 63d 0 oldest d 20820.6 newest h 499694.7 []
-   volume {"from_height": 0, "to_height": 982763, "buckets": [{"date": "2024-02-16", "block_height_first": 830698, "block_height_last": 830698, "by_marketplace": {"5": {"count": 1, "volume_sats": 78400000, "count_with_price": 1, "count_items": 1, "item_volume_sats": 78400000}}, "total": {"count": 1, "volume_s
-quantum-foxes none {'sales': [], 'has_more': False, 'matched_inscriptions': 0}
-/collections dict 2 {"total": 441961, "collections": [{"id": "01664592-d771-4992-8e96-ada3b3f7aa2e", "name": "A-OWNER", "icon": "https://ordinalswallet.com/logo-icon.svg", "banner_icon": null, "icon_inscription": null, "description": "x", "slug": "zz-i23839-toctou", "active": true, "sponsored_priority": 0, "featured_priority": 0, "highest_inscription_num": 0, "lowest_inscription_num": 0, "total_supply": 0, "socials":
-/collections/trending dict 8 {"method": "rolling-confirmed-v1", "window_start": "2027-01-01T14:41:23.100840984Z", "window_end": "2027-01-02T14:41:23.100840984Z", "snapshot_at": "2027-01-02T14:41:23.100840984Z", "volume_venues": ["Ordinals Wallet", "Satflow", "Magic Eden", "OrdSwap", "Gamma", "OrdinalsMarket", "UniSat", "ord.net", "Ord Dropz"], "coverage": {"protocols": ["ordinal", "brc20", "tap"], "excluded_protocols": ["rune
-http 404 /collections/top 
-/collections/top NoneType 0 null
-http 404 /collections/stats 
-/collections/stats NoneType 0 null
-{200: 25, 404: 2}
+trending keys {'method': 'rolling-confirmed-v1', 'window_start': '2027-01-01T14:41:23.100840984Z', 'window_end': '2027-01-02T14:41:23.100840984Z', 'snapshot_at': '2027-01-02T14:41:23.100840984Z', 'volume_venues': 'list9', 'coverage': 'dict3', 'items': 'list25', 'age_seconds': 53} {"protocols": ["ordinal", "brc20", "tap"], "excluded_protocols": ["rune", "alkane"], "unclassified_sales_included": false}
+first {"kind": "collections", "global_volume_day": 12892000, "sales_day": 6, "collection": {"slug": "bitcoin-wizards", "name": "Bitcoin Wizards", "icon": "https://turbo.ordinalswallet.com/inscription/preview/c7db021649a4ff4ba526ded71eb3d2bfc80f0ae56445e86766dcd66f8d97ae15i0", "floor_price": 3698896, "floor_price_per": null, "verified": false, "total_supply": 1337}, "rank": 1}
+trending slugs ['bitcoin-wizards', 'nodemonkes', 'bitcoin-puppets', 'wizards', 'omb', 'cohesion', 'bitcoin-frogs', 'honey_badgers', 'runestone', 'bitcoinpunks', 'gradient', 'enigma-by-cybersea', 'dmtnatcats', 'planetsbitcoin', 'rsic', 'sub-100k', 'fine_pepes', 'ordimutants', 'the-ordinal-war', 'btc-virus', 'royals', 'theeyes', 'ordtorches', 'bitmap', 'btc-land']
+{'window': '30d'} 2027-01-01T14:42:23.282409555Z 25
+{'window': '7d'} 2027-01-01T14:42:23.282409555Z 25
+{'period': '7d'} 2027-01-01T14:42:23.282409555Z 25
+{'limit': 500} 2027-01-01T14:42:23.282409555Z 25
+/collections {'sort': 'volume'} ['zz-i23839-toctou', 'zz-i23508api', 'zz-probe-23443d', 'bitmap', 'zz-i23550a', 'pixel-pepes'] 100
+/collections {'limit': 5, 'sort': 'volume_total'} ['zz-i23839-toctou', 'zz-i23508api', 'zz-probe-23443d', 'bitmap', 'zz-i23550a'] 5
+/collections {'order': 'volume_week'} ['zz-i23839-toctou', 'zz-i23508api', 'zz-probe-23443d', 'bitmap', 'zz-i23550a', 'pixel-pepes'] 100
+/collections {'offset': 100} ['ordinal-strikers', '600000000000', 'bitcoin-jpgs', 'ordinal-mfers', 'ordinary-oranges', 'ordinal-fomojis'] 100
+nodemonkes 7d 47 vol 1.8712 30d 309 98d 531 | venues 30d {'Satflow': 262, 'ord.net': 37, 'OrdWallet': 5, 'UniSat': 3, '?': 1, 'OKX': 1} [('ask_fill', 345), ('bid_fill', 186)] [('sale', 345), ('offer', 186)] same 0 dups 0
+omb 7d 41 vol 0.9521 30d 222 98d 450 | venues 30d {'Satflow': 155, 'ord.net': 54, 'OrdWallet': 9, '?': 4} [('ask_fill', 276), ('bid_fill', 174)] [('sale', 276), ('offer', 174)] same 0 dups 0
+bitcoin-puppets 7d 47 vol 0.6735 30d 313 98d 613 | venues 30d {'Satflow': 275, 'ord.net': 27, 'OrdWallet': 9, '?': 1, 'OKX': 1} [('ask_fill', 350), ('bid_fill', 263)] [('sale', 350), ('offer', 263)] same 0 dups 0
+bitcoin-frogs 7d 52 vol 0.3073 30d 261 98d 578 | venues 30d {'Satflow': 226, 'ord.net': 14, 'OKX': 9, '?': 8, 'OrdWallet': 3, 'UniSat': 1} [('ask_fill', 417), ('bid_fill', 161)] [('sale', 417), ('offer', 161)] same 0 dups 0
+runestone 7d 173 vol 0.173 30d 951 98d 2757 | venues 30d {'Satflow': 669, 'OKX': 111, '?': 61, 'ord.net': 55, 'UniSat': 43, 'OrdWallet': 12} [('ask_fill', 2068), ('bid_fill', 689)] [('sale', 2068), ('offer', 689)] same 0 dups 0
+quantum_cats 7d 24 vol 0.2359 30d 108 98d 148 | venues 30d {'Satflow': 88, 'ord.net': 15, 'OrdWallet': 3, 'OKX': 2} [('ask_fill', 108), ('bid_fill', 40)] [('sale', 108), ('offer', 40)] same 0 dups 0
+bitcoin-wizards 7d 9 vol 0.2052 30d 28 98d 61 | venues 30d {'Satflow': 27, 'ord.net': 1} [('ask_fill', 33), ('bid_fill', 28)] [('sale', 33), ('offer', 28)] same 0 dups 0
+ordinal-punks 7d 1 vol 0.15 30d 1 98d 1 | venues 30d {'Satflow': 1} [('bid_fill', 1)] [('offer', 1)] same 0 dups 0
+bitcoinpunks 7d 33 vol 0.1518 30d 90 98d 183 | venues 30d {'Satflow': 82, 'ord.net': 5, 'UniSat': 2, 'OKX': 1} [('ask_fill', 135), ('bid_fill', 48)] [('sale', 135), ('offer', 48)] same 0 dups 0
+taproot-wizards 7d 4 vol 0.0521 30d 39 98d 71 | venues 30d {'Satflow': 33, 'ord.net': 5, 'OrdWallet': 1} [('bid_fill', 38), ('ask_fill', 33)] [('offer', 38), ('sale', 33)] same 0 dups 0
+{200: 21}
