@@ -14,7 +14,7 @@ env:
 jobs:
   sales:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,14 +26,29 @@ jobs:
           if [ $rc -ne 0 ] && [ $rc -ne 2 ]; then echo "Could not reach GitHub, stopping so nothing is posted twice"; exit 1; fi
           if [ $rc -eq 0 ]; then git clone -q --depth 1 --branch sales "$REPO" memory; else mkdir memory && git -C memory init -q -b sales && git -C memory remote add origin "$REPO"; fi
           git -C memory config user.name spore-sales && git -C memory config user.email spore-sales@users.noreply.github.com
-      - name: Look for sales
-        run: python sales/bot.py
+      - name: Look for sales every few minutes
+        env: {AWAKE: '${{ vars.SALES_AWAKE || 50 }}', EVERY: '${{ vars.SALES_EVERY || 180 }}'}
+        run: |
+          # GitHub only wakes the bot every half hour or so. It stays up for a while and keeps looking, and the next one takes over
+          remember() {
+            [ -f memory/state.json ] || return 0
+            git -C memory add -A
+            git -C memory diff --cached --quiet || git -C memory commit -qm "Sales memory"
+            for n in 1 2 3 4 5; do git -C memory push -q origin HEAD:sales && return 0; sleep $((n*5)); done
+            return 1
+          }
+          if [ "$SALES_MODE" != on ]; then python sales/bot.py; exit; fi
+          end=$((SECONDS + AWAKE*60)); bad=0
+          while :; do
+            if python sales/bot.py; then bad=0; else bad=$((bad+1)); fi
+            # if it can't save what it posted it has to stop, or it could post the same sale twice
+            remember || { echo "Could not save the memory, stopping"; exit 1; }
+            [ $bad -ge 4 ] && { echo "It failed 4 times in a row, stopping"; exit 1; }
+            wait=$((EVERY * (bad + 1)))
+            [ $((SECONDS + wait)) -ge $end ] && break
+            sleep $wait
+          done
       - name: Keep the practice pictures
         if: always() && vars.SALES_MODE != 'on'
         uses: actions/upload-artifact@v4
         with: {name: practice, path: 'practice-*.gif', if-no-files-found: ignore}
-      - name: Remember what was posted
-        if: always() && vars.SALES_MODE == 'on'
-        run: |
-          [ -f memory/state.json ] || exit 0
-          cd memory && git add -A && (git diff --cached --quiet || (git commit -qm "Sales memory" && git push -q origin HEAD:sales))
